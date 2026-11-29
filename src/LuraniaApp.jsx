@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { authCall, subscribeNewsletter } from "./lib/backend.js";
+import { authCall, subscribeNewsletter, getCurrentUser, watchAuth, signOut, isSupabaseConfigured } from "./lib/backend.js";
 
 /* LURANIA — front React (mobile-first). Données de DÉMO ci-dessous : à remplacer par Supabase (tables products, articles, digital_products). */
 const C = { cream: "#F5EFE8", sand: "#DCCBBC", choc: "#5A4037", cacao: "#8B6B5D", rose: "#E8CFCC", nude: "#C99F9A", white: "#FCFAF7" };
@@ -351,7 +351,9 @@ export default function LuraniaApp() {
   const [art, setArt] = useState(null);
   const [log, setLog] = useState({});
   const [mini, setMini] = useState(false);
+  const [user, setUser] = useState(null);
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
+  useEffect(() => { if (!isSupabaseConfigured) return; let active = true; getCurrentUser().then((current) => { if (active) setUser(current); }).catch(() => {}); const { data: { subscription } } = watchAuth((current) => { if (active) setUser(current); }); return () => { active = false; subscription.unsubscribe(); }; }, []);
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 1800); };
   const add = (p) => { setCart((c) => [...c, p]); flash(`${p.name} added to your bag`); };
@@ -532,8 +534,8 @@ export default function LuraniaApp() {
         {tab === "glow" && (
           <>
             <div className="h2"><h2 className="serif">My glow</h2></div>
-            <div className="prof"><span className="av" /><div style={{ flex: 1 }}><div className="serif" style={{ fontSize: 26 }}>Welcome</div><small style={{ color: C.cacao }}>Sign in to save your rituals</small></div>
-              <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button></div>
+            <div className="prof"><span className="av" /><div style={{ flex: 1 }}><div className="serif" style={{ fontSize: 26 }}>{user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Welcome"}</div><small style={{ color: C.cacao }}>{user ? user.email : "Sign in to save your rituals"}</small></div>
+              {user ? <button className="btn dark" onClick={() => signOut().catch((e) => flash(e.message))}>Sign out</button> : <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button>}</div>
             <Diary steps={diarySteps} log={log} setLog={setLog} />
             <AppCard flash={flash} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14 }}>
