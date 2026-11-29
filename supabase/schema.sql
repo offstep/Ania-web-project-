@@ -9,9 +9,10 @@ create or replace function public.is_lurania_admin()
 returns boolean
 language sql
 stable
-as $$
+set search_path = ''
+as $
   select coalesce((select auth.jwt() -> 'app_metadata' ->> 'role'), '') = 'admin';
-$$;
+$;
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -154,6 +155,15 @@ create table if not exists public.newsletter_subscribers (
   created_at timestamptz not null default now()
 );
 
+-- Index foreign keys used by owner filters and joins.
+create index if not exists addresses_user_id_idx on public.addresses(user_id);
+create index if not exists article_products_product_id_idx on public.article_products(product_id);
+create index if not exists favorites_product_id_idx on public.favorites(product_id);
+create index if not exists order_items_order_id_idx on public.order_items(order_id);
+create index if not exists order_items_product_id_idx on public.order_items(product_id);
+create index if not exists orders_user_id_idx on public.orders(user_id);
+create index if not exists routines_user_id_idx on public.routines(user_id);
+
 -- Create a profile after a successful Auth signup. This trigger is the only
 -- privileged function; execution is revoked from API roles.
 create or replace function public.handle_lurania_new_user()
@@ -212,30 +222,42 @@ with check ((select auth.uid()) = id);
 
 create policy "Active categories are public" on public.categories
 for select to anon, authenticated using (is_active or (select public.is_lurania_admin()));
-create policy "Admins manage categories" on public.categories
-for all to authenticated using ((select public.is_lurania_admin()))
+create policy "Admins insert categories" on public.categories for insert to authenticated
 with check ((select public.is_lurania_admin()));
+create policy "Admins update categories" on public.categories for update to authenticated
+using ((select public.is_lurania_admin())) with check ((select public.is_lurania_admin()));
+create policy "Admins delete categories" on public.categories for delete to authenticated
+using ((select public.is_lurania_admin()));
 
 create policy "Active products are public" on public.products
 for select to anon, authenticated using (is_active or (select public.is_lurania_admin()));
-create policy "Admins manage products" on public.products
-for all to authenticated using ((select public.is_lurania_admin()))
+create policy "Admins insert products" on public.products for insert to authenticated
 with check ((select public.is_lurania_admin()));
+create policy "Admins update products" on public.products for update to authenticated
+using ((select public.is_lurania_admin())) with check ((select public.is_lurania_admin()));
+create policy "Admins delete products" on public.products for delete to authenticated
+using ((select public.is_lurania_admin()));
 
 create policy "Published articles are public" on public.articles
 for select to anon, authenticated using (is_published or (select public.is_lurania_admin()));
-create policy "Admins manage articles" on public.articles
-for all to authenticated using ((select public.is_lurania_admin()))
+create policy "Admins insert articles" on public.articles for insert to authenticated
 with check ((select public.is_lurania_admin()));
+create policy "Admins update articles" on public.articles for update to authenticated
+using ((select public.is_lurania_admin())) with check ((select public.is_lurania_admin()));
+create policy "Admins delete articles" on public.articles for delete to authenticated
+using ((select public.is_lurania_admin()));
 
 create policy "Article product links are public for published articles" on public.article_products
 for select to anon, authenticated using (
   exists (select 1 from public.articles a where a.id = article_id and a.is_published)
   or (select public.is_lurania_admin())
 );
-create policy "Admins manage article product links" on public.article_products
-for all to authenticated using ((select public.is_lurania_admin()))
+create policy "Admins insert article product links" on public.article_products for insert to authenticated
 with check ((select public.is_lurania_admin()));
+create policy "Admins update article product links" on public.article_products for update to authenticated
+using ((select public.is_lurania_admin())) with check ((select public.is_lurania_admin()));
+create policy "Admins delete article product links" on public.article_products for delete to authenticated
+using ((select public.is_lurania_admin()));
 
 create policy "Users manage their own favorites" on public.favorites
 for all to authenticated using ((select auth.uid()) = user_id)
@@ -265,9 +287,12 @@ create policy "Visitors can subscribe to newsletter" on public.newsletter_subscr
 for insert to anon, authenticated with check (consent_at is not null and unsubscribed_at is null);
 
 -- No public reads/updates/deletes on newsletter addresses. Admin access only.
-create policy "Admins manage newsletter subscribers" on public.newsletter_subscribers
-for all to authenticated using ((select public.is_lurania_admin()))
-with check ((select public.is_lurania_admin()));
+create policy "Admins read newsletter subscribers" on public.newsletter_subscribers for select to authenticated
+using ((select public.is_lurania_admin()));
+create policy "Admins update newsletter subscribers" on public.newsletter_subscribers for update to authenticated
+using ((select public.is_lurania_admin())) with check ((select public.is_lurania_admin()));
+create policy "Admins delete newsletter subscribers" on public.newsletter_subscribers for delete to authenticated
+using ((select public.is_lurania_admin()));
 
 -- Storage: public read for product/editorial media; uploads and edits restricted to admins.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
