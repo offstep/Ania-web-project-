@@ -26,8 +26,13 @@ Le schéma active RLS sur toutes les tables exposées, isole les données client
 - Auth email/mot de passe, lien magique, réinitialisation et OAuth Google/Apple : intégrés côté client, à activer/configurer dans Supabase.
 - Newsletter : insertion avec consentement.
 - Schéma DB/RLS/Storage : préparé, à appliquer sur le nouveau projet.
-- Catalogue, routines, favoris, commandes et paiement : connexion et flux métier à terminer.
-- Les produits et articles visibles dans l'interface sont encore des données de démonstration.
+- Catalogue produits : lecture des produits actifs depuis Supabase, avec repli sur les données de démonstration si le catalogue est vide.
+- Favoris : lecture et synchronisation avec Supabase pour les utilisateurs connectés.
+- Articles, routines et journal quotidien : encore partiellement en démonstration / état local.
+- Commandes et paiement : non activés ; le bouton Checkout ne crée aucune commande et aucun paiement n'est encaissé.
 
-## Déployer
-Importer le dépôt sur Vercel ou Netlify (framework : Vite, build : `npm run build`, dossier : `dist`).
+## Déploiement
+Le workflow `.github/workflows/deploy.yml` construit l'application et la publie automatiquement sur GitHub Pages à chaque push sur `main`.
+URL prévue : https://offstep.github.io/Ania-web-project-/
+
+Dans Settings > Pages, choisir **GitHub Actions** comme source de publication. Le build injecte uniquement la clé Supabase publishable (publique) et l'URL du projet ; aucune clé secrète/service_role n'est envoyée au navigateur.
