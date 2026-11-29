@@ -1,0 +1,76 @@
+name: Extract LURANIA ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lurania.zip"
+      - ".github/workflows/unzip-project.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract project archive safely
+        run: |
+          python - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import shutil
+
+          archive = Path("lurania.zip")
+          if not archive.is_file():
+              raise SystemExit("lurania.zip is missing")
+
+          with ZipFile(archive) as zf:
+              entries = [i for i in zf.infolist() if not i.is_dir()]
+              names = [PurePosixPath(i.filename) for i in entries]
+
+              # If every file is inside the same top-level folder, remove that wrapper.
+              first_parts = {p.parts[0] for p in names if p.parts}
+              strip_root = (
+                  len(first_parts) == 1
+                  and all(len(p.parts) > 1 for p in names)
+              )
+              root = next(iter(first_parts)) if strip_root else None
+
+              for info, parts in zip(entries, names):
+                  if parts.is_absolute() or ".." in parts.parts:
+                      raise SystemExit(f"Unsafe ZIP path: {info.filename}")
+                  if root and parts.parts[0] == root:
+                      parts = PurePosixPath(*parts.parts[1:])
+                  if not parts.parts:
+                      continue
+                  if parts.parts[0] in {".git", ".github"}:
+                      # Keep repository metadata and this workflow under Git's control.
+                      continue
+
+                  target = Path(".").joinpath(*parts.parts)
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with zf.open(info) as src, target.open("wb") as dst:
+                      shutil.copyfileobj(src, dst)
+
+          print("Archive extracted.")
+          PY
+
+      - name: Commit extracted project files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- .
+          git reset -- lurania.zip .github/workflows/unzip-project.yml
+          if git diff --cached --quiet; then
+            echo "No extracted file changes to commit."
+          else
+            git commit -m "Extract LURANIA project archive"
+            git push
+          fi
