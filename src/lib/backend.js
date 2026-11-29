@@ -4,6 +4,7 @@ export { isSupabaseConfigured } from "./supabase.js";
 export async function authCall(kind, data = {}) {
   const client = requireSupabase();
   const email = data.email?.trim().toLowerCase();
+  const redirectUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
 
   if (kind === "in") {
     const { error } = await client.auth.signInWithPassword({ email, password: data.pw });
@@ -22,14 +23,14 @@ export async function authCall(kind, data = {}) {
   if (kind === "magic") {
     const { error } = await client.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: redirectUrl },
     });
     if (error) throw error;
     return;
   }
   if (kind === "reset") {
     const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin,
+      redirectTo: redirectUrl,
     });
     if (error) throw error;
     return;
@@ -37,7 +38,7 @@ export async function authCall(kind, data = {}) {
   if (kind === "google" || kind === "apple") {
     const { error } = await client.auth.signInWithOAuth({
       provider: kind,
-      options: { redirectTo: window.location.origin },
+      options: { redirectTo: redirectUrl },
     });
     if (error) throw error;
     return;
