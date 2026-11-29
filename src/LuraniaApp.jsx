@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { authCall, subscribeNewsletter } from "./lib/backend.js";
 
 /* LURANIA — front React (mobile-first). Données de DÉMO ci-dessous : à remplacer par Supabase (tables products, articles, digital_products). */
 const C = { cream: "#F5EFE8", sand: "#DCCBBC", choc: "#5A4037", cacao: "#8B6B5D", rose: "#E8CFCC", nude: "#C99F9A", white: "#FCFAF7" };
@@ -24,8 +25,6 @@ const QUIZ = [
   { q: "Your budget", o: [["Under €40", "bag"], ["€40–80", "bag"], ["No limit", "box"]] },
 ];
 const DETAILS = { Skincare: ["Dry", "Oily", "Combination", "Sensitive"], Haircare: ["Straight", "Wavy", "Curly", "Coily"] };
-/* À brancher : insert dans la table newsletter_subscribers (Supabase). */
-async function subscribeNewsletter(email) { throw new Error("not-configured"); }
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap');
@@ -193,8 +192,6 @@ function Bottle({ shape, tone }) {
   );
 }
 
-/* Connexion : à brancher sur Supabase Auth (signInWithPassword, signUp, signInWithOtp, signInWithOAuth, resetPasswordForEmail). */
-async function authCall(kind, data) { throw new Error("not-configured"); }
 
 function Auth({ onClose }) {
   const [mode, setMode] = useState("in");
