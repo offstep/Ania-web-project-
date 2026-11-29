@@ -89,3 +89,23 @@ export async function loadActiveProducts() {
     shape: p.product_type === "digital" ? "book" : "pump",
   }));
 }
+
+
+export async function addFavorite(productId) {
+  const client = requireSupabase();
+  const { error } = await client.from("favorites").insert({ product_id: productId });
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function removeFavorite(productId) {
+  const client = requireSupabase();
+  const { error } = await client.from("favorites").delete().eq("product_id", productId);
+  if (error) throw error;
+}
+
+export async function loadUserFavorites() {
+  const client = requireSupabase();
+  const { data, error } = await client.from("favorites").select("product_id");
+  if (error) throw error;
+  return (data ?? []).map((row) => row.product_id);
+}
