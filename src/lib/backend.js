@@ -91,9 +91,9 @@ export async function loadActiveProducts() {
 }
 
 
-export async function addFavorite(productId) {
+export async function addFavorite(productId, userId) {
   const client = requireSupabase();
-  const { error } = await client.from("favorites").insert({ product_id: productId });
+  const { error } = await client.from("favorites").insert({ product_id: productId, user_id: userId });
   if (error && error.code !== "23505") throw error;
 }
 
