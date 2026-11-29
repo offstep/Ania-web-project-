@@ -1,4 +1,5 @@
 import { requireSupabase } from "./supabase.js";
+export { isSupabaseConfigured } from "./supabase.js";
 
 export async function authCall(kind, data = {}) {
   const client = requireSupabase();
