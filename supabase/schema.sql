@@ -184,6 +184,7 @@ revoke all on function public.handle_lurania_new_user() from public, anon, authe
 -- Data API access must be explicitly granted for newly-created projects.
 grant usage on schema public to anon, authenticated;
 grant select on public.categories, public.products, public.articles, public.article_products to anon, authenticated;
+grant insert, update, delete on public.categories, public.products, public.articles, public.article_products to authenticated;
 grant select, insert, update, delete on public.profiles, public.favorites, public.routines, public.routine_logs, public.addresses to authenticated;
 grant select on public.orders, public.order_items to authenticated;
 grant insert on public.newsletter_subscribers to anon, authenticated;
