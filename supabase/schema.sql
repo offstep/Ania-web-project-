@@ -187,6 +187,7 @@ grant select on public.categories, public.products, public.articles, public.arti
 grant select, insert, update, delete on public.profiles, public.favorites, public.routines, public.routine_logs, public.addresses to authenticated;
 grant select on public.orders, public.order_items to authenticated;
 grant insert on public.newsletter_subscribers to anon, authenticated;
+grant select, update, delete on public.newsletter_subscribers to authenticated;
 grant execute on function public.is_lurania_admin() to anon, authenticated;
 
 alter table public.profiles enable row level security;
@@ -257,6 +258,10 @@ create policy "Users read their own order items" on public.order_items
 for select to authenticated using (
   exists (select 1 from public.orders o where o.id = order_id and (o.user_id = (select auth.uid()) or (select public.is_lurania_admin())))
 );
+
+-- Public visitors may submit an email address with an explicit consent timestamp.
+create policy "Visitors can subscribe to newsletter" on public.newsletter_subscribers
+for insert to anon, authenticated with check (consent_at is not null and unsubscribed_at is null);
 
 -- No public reads/updates/deletes on newsletter addresses. Admin access only.
 create policy "Admins manage newsletter subscribers" on public.newsletter_subscribers
