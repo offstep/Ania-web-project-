@@ -1,0 +1,90 @@
+import { requireSupabase } from "./supabase.js";
+
+export async function authCall(kind, data = {}) {
+  const client = requireSupabase();
+  const email = data.email?.trim().toLowerCase();
+
+  if (kind === "in") {
+    const { error } = await client.auth.signInWithPassword({ email, password: data.pw });
+    if (error) throw error;
+    return;
+  }
+  if (kind === "up") {
+    const { error } = await client.auth.signUp({
+      email,
+      password: data.pw,
+      options: { data: { full_name: data.name.trim() } },
+    });
+    if (error) throw error;
+    return;
+  }
+  if (kind === "magic") {
+    const { error } = await client.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    });
+    if (error) throw error;
+    return;
+  }
+  if (kind === "reset") {
+    const { error } = await client.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+    if (error) throw error;
+    return;
+  }
+  if (kind === "google" || kind === "apple") {
+    const { error } = await client.auth.signInWithOAuth({
+      provider: kind,
+      options: { redirectTo: window.location.origin },
+    });
+    if (error) throw error;
+    return;
+  }
+  throw new Error("Unsupported authentication action.");
+}
+
+export async function subscribeNewsletter(email) {
+  const client = requireSupabase();
+  const { error } = await client.from("newsletter_subscribers").insert({
+    email: email.trim().toLowerCase(),
+    consent_at: new Date().toISOString(),
+    source: "website",
+  });
+  if (error && error.code !== "23505") throw error;
+}
+
+export async function getCurrentUser() {
+  const client = requireSupabase();
+  const { data, error } = await client.auth.getUser();
+  if (error) throw error;
+  return data.user;
+}
+
+export function watchAuth(callback) {
+  const client = requireSupabase();
+  return client.auth.onAuthStateChange((_event, session) => callback(session?.user ?? null));
+}
+
+export async function signOut() {
+  const client = requireSupabase();
+  const { error } = await client.auth.signOut();
+  if (error) throw error;
+}
+
+export async function loadActiveProducts() {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("products")
+    .select("id, name, brand, category, price_cents, currency, image_url, description, product_type, is_active")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true });
+  if (error) throw error;
+  return (data ?? []).map((p) => ({
+    ...p,
+    cat: p.category,
+    price: Number(p.price_cents) / 100,
+    tone: ["#E8CFCC", "#C99F9A"],
+    shape: p.product_type === "digital" ? "book" : "pump",
+  }));
+}
