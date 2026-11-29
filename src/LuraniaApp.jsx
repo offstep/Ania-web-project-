@@ -1,0 +1,579 @@
+import { useState, useMemo, useEffect } from "react";
+
+/* LURANIA — front React (mobile-first). Données de DÉMO ci-dessous : à remplacer par Supabase (tables products, articles, digital_products). */
+const C = { cream: "#F5EFE8", sand: "#DCCBBC", choc: "#5A4037", cacao: "#8B6B5D", rose: "#E8CFCC", nude: "#C99F9A", white: "#FCFAF7" };
+
+const PRODUCTS = [
+  { id: 1, brand: "Partner brand", name: "Gentle milk cleanser", cat: "Skincare", price: 24, tone: [C.rose, C.nude], shape: "pump" },
+  { id: 2, brand: "Partner brand", name: "Hydrating serum", cat: "Skincare", price: 38, tone: [C.sand, C.cacao], shape: "dropper" },
+  { id: 3, brand: "Partner brand", name: "Curl defining cream", cat: "Haircare", price: 29, tone: [C.cream, C.sand], shape: "jar" },
+  { id: 4, brand: "Partner brand", name: "Silk body oil", cat: "Bodycare", price: 32, tone: [C.rose, C.sand], shape: "dropper" },
+  { id: 5, brand: "LURANIA Digital", name: "Glow-up Planner", cat: "Digital", price: 12, tone: [C.cream, C.rose], shape: "book" },
+  { id: 6, brand: "LURANIA Digital", name: "Self-care Journal", cat: "Digital", price: 9, tone: [C.sand, C.rose], shape: "book" },
+];
+const ARTICLES = [
+  { id: 1, cat: "Haircare", title: "Your perfect wash day, step by step", read: "6 min", tone: [C.cacao, C.choc], products: [3, 4], body: ["Start with a gentle cleanse, focusing on the scalp.", "Detangle with conditioner, from ends to roots.", "Seal in moisture with a leave-in cream, then a few drops of oil on the lengths."] },
+  { id: 2, cat: "Skincare", title: "A gentle morning routine in four gestures", read: "4 min", tone: [C.nude, C.cacao], products: [1, 2], body: ["Cleanse with lukewarm water and a mild cleanser.", "Press a few drops of serum into damp skin.", "Finish with moisturizer, then sunscreen if you go outside."] },
+  { id: 3, cat: "Self-care", title: "Five quiet minutes that change a day", read: "3 min", tone: [C.sand, C.nude], products: [6, 5], body: ["Pick a fixed moment: after coffee, before bed.", "Write three lines: how you feel, one win, one intention.", "Close the notebook and breathe slowly for one minute."] },
+  { id: 4, cat: "Bodycare", title: "The slow body ritual", read: "5 min", tone: [C.rose, C.nude], products: [4], body: ["Exfoliate gently once a week.", "Apply oil on damp skin right after the shower.", "Massage upwards, slowly, as a moment for yourself."] },
+];
+const QUIZ = [
+  { q: "What would you like to care for?", o: [["Skincare", "drop"], ["Haircare", "wave"], ["Bodycare", "leaf"], ["Self-care", "moon"]] },
+  { q: "Your main goal", o: [["Hydration", "drop"], ["Radiance", "spark"], ["Simplicity", "leaf"], ["Calm", "moon"]] },
+  { q: "How much time do you have?", o: [["5 minutes", "spark"], ["15 minutes", "moon"], ["A slow ritual", "heart"]] },
+  { q: "Your budget", o: [["Under €40", "bag"], ["€40–80", "bag"], ["No limit", "box"]] },
+];
+const DETAILS = { Skincare: ["Dry", "Oily", "Combination", "Sensitive"], Haircare: ["Straight", "Wavy", "Curly", "Coily"] };
+/* À brancher : insert dans la table newsletter_subscribers (Supabase). */
+async function subscribeNewsletter(email) { throw new Error("not-configured"); }
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap');
+.lu{min-height:100vh;background:${C.white};color:${C.choc};font-family:Jost,system-ui,sans-serif;font-weight:300;padding-bottom:120px}
+.lu *{box-sizing:border-box}.lu button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(252,250,247,.82);backdrop-filter:blur(18px);border-bottom:1px solid ${C.cream}}
+.logo{font-size:24px;letter-spacing:.42em;font-weight:500;margin-right:-.42em}
+.ib{width:44px;height:44px;border-radius:16px;background:${C.cream};display:grid;place-items:center;position:relative}
+.dot{position:absolute;top:6px;right:6px;min-width:18px;height:18px;border-radius:9px;background:${C.choc};color:${C.white};font-size:11px;display:grid;place-items:center;padding:0 4px}
+.pad{padding:0 18px;max-width:560px;margin:0 auto}
+.hero{margin-top:18px;border-radius:220px 220px 32px 32px;height:440px;position:relative;overflow:hidden;background:${C.choc};color:${C.white};display:flex;flex-direction:column;justify-content:flex-end;padding:34px 26px}
+.glow{position:absolute;inset:-40%;background:conic-gradient(from 0deg,${C.nude},${C.choc} 30%,${C.rose} 55%,${C.cacao} 80%,${C.nude});filter:blur(60px);opacity:.75;animation:spin 18s linear infinite}
+.moon{position:absolute;top:64px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 35% 35%,${C.white},${C.rose} 60%,transparent 72%);box-shadow:0 0 90px ${C.rose}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.glow{animation:none}}
+.hero h1{position:relative;font-size:46px;line-height:1;font-weight:300;margin:0 0 12px}
+.hero p{position:relative;margin:0 0 22px;opacity:.85}
+.row{display:flex;gap:10px;position:relative}
+.btn{padding:15px 22px;border-radius:999px;background:${C.white};color:${C.choc};font-weight:500;font-size:15px}
+.btn.alt{background:rgba(252,250,247,.14);color:${C.white};border:1px solid rgba(252,250,247,.35)}
+.btn.dark{background:${C.choc};color:${C.white}}
+.h2{display:flex;justify-content:space-between;align-items:baseline;margin:40px 0 14px}
+.h2 h2{font-size:32px;font-weight:300;margin:0}.h2 small{color:${C.cacao}}
+.scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 18px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.pc{flex:0 0 200px;scroll-snap-align:start;background:#fff;border-radius:26px;padding:10px;box-shadow:0 14px 34px -18px rgba(90,64,55,.35)}
+.pimg{height:200px;border-radius:20px;display:grid;place-items:end center;padding-bottom:22px;position:relative}
+.fav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(252,250,247,.9);display:grid;place-items:center;transition:transform .2s}
+.fav:active{transform:scale(.85)}
+.pc .b{padding:12px 6px 4px}.brand{font-size:13px;color:${C.cacao}}.pname{font-weight:400;margin:2px 0 8px;line-height:1.3}
+.pfoot{display:flex;justify-content:space-between;align-items:center}.price{font-weight:500;font-size:17px}
+.add{width:38px;height:38px;border-radius:14px;background:${C.choc};color:${C.white};font-size:20px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chip{padding:10px 16px;border-radius:999px;background:${C.cream};white-space:nowrap;font-size:14px}.chip.on{background:${C.choc};color:${C.white}}
+.ac{flex:0 0 260px;scroll-snap-align:start;height:320px;border-radius:28px;padding:22px;color:${C.white};display:flex;flex-direction:column;justify-content:flex-end}
+.ac h3{font-size:26px;font-weight:300;line-height:1.1;margin:6px 0 0}
+.rc{background:${C.cream};border-radius:30px;padding:26px}
+.opt{display:block;width:100%;text-align:left;padding:18px 20px;border-radius:20px;background:${C.white};margin-top:10px;transition:background .2s}
+.opt:hover{background:${C.rose}}
+.bar{height:4px;border-radius:2px;background:${C.sand};margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:${C.choc};transition:width .4s}
+.step{display:flex;gap:14px;padding:16px 0;border-top:1px solid ${C.sand}}.step b{font-weight:500}
+.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 28px);max-width:520px;z-index:40;display:flex;justify-content:space-between;padding:8px;border-radius:32px;background:rgba(245,239,232,.86);backdrop-filter:blur(20px);box-shadow:0 18px 40px -16px rgba(90,64,55,.45);border:1px solid rgba(255,255,255,.6)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:24px;font-size:11px;color:${C.cacao};transition:all .25s}
+.tab.on{background:#fff;color:${C.choc};font-weight:500;box-shadow:0 8px 18px -10px rgba(90,64,55,.5)}
+.tab svg{transition:transform .3s}.tab.on svg{transform:translateY(-2px) scale(1.12)}
+.tile3d{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;box-shadow:inset 0 1px 0 #fff,0 10px 22px -12px rgba(90,64,55,.45)}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.cats button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px}
+.feat{height:380px;border-radius:32px;padding:26px;color:${C.white};display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}
+.feat h3{font-size:34px;font-weight:300;line-height:1.05;margin:8px 0 0;position:relative}
+.li{display:flex;gap:14px;align-items:center;padding:14px;border-radius:24px;background:#fff;margin-top:10px;box-shadow:0 10px 26px -20px rgba(90,64,55,.5);width:100%;text-align:left}
+.th{width:76px;height:76px;border-radius:18px;flex:0 0 auto}
+.banner{border-radius:30px;padding:24px;background:${C.choc};color:${C.white};position:relative;overflow:hidden;margin-bottom:18px}
+.prof{display:flex;align-items:center;gap:16px;padding:22px;border-radius:30px;background:linear-gradient(150deg,${C.cream},${C.rose})}
+.av{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,${C.nude} 60%,${C.cacao});box-shadow:0 10px 20px -8px rgba(90,64,55,.5)}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(90,64,55,.35);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{width:100%;max-width:560px;background:${C.white};border-radius:32px 32px 0 0;padding:26px 22px 40px;animation:up .35s ease}
+@keyframes up{from{transform:translateY(100%)}}
+.toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:60;background:${C.choc};color:${C.white};padding:12px 20px;border-radius:999px;font-size:14px}
+.lg{display:flex;align-items:center;gap:10px;transition:all .4s}
+.lg .mono{width:30px;height:38px;border-radius:15px 15px 4px 4px;border:1.5px solid ${C.choc};display:grid;place-items:center;font-size:20px;transition:all .5s}
+.lg .word{display:flex;overflow:hidden;transition:max-width .5s,opacity .4s;max-width:240px}
+.lg .word span{display:inline-block;animation:drop .7s cubic-bezier(.2,.8,.2,1) both;background:linear-gradient(110deg,${C.choc} 40%,${C.nude} 50%,${C.choc} 60%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.lg:hover .word span{animation:drop .7s both,shine 1.4s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(-8deg)}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.top.mini{padding:8px 18px}.top.mini .word{max-width:0;opacity:0}.top.mini .mono{transform:scale(1.15);background:${C.rose}}
+.top.mini .ib{transform:scale(.85)}.ib{transition:transform .3s}
+.qo{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;border-radius:22px;background:#fff;margin-top:10px;border:1.5px solid transparent;transition:all .25s;font-size:17px}
+.qo:hover{border-color:${C.nude};transform:translateX(4px)}
+.qg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.qg button{padding:14px;border-radius:18px;background:#fff;border:1.5px solid ${C.sand}}.qg button.on{background:${C.choc};color:${C.white};border-color:${C.choc}}
+.nl{margin-top:40px;border-radius:34px;padding:30px 24px;background:${C.choc};color:${C.white};position:relative;overflow:hidden}
+.nl input[type=email]{width:100%;padding:16px 18px;border-radius:999px;border:1px solid rgba(252,250,247,.35);background:rgba(252,250,247,.1);color:${C.white};font:inherit;margin:16px 0 10px}
+.nl input::placeholder{color:rgba(252,250,247,.6)}.nl label{display:flex;gap:10px;font-size:13px;opacity:.85;align-items:flex-start;margin-bottom:16px}
+.auth{position:fixed;inset:0;z-index:70;background:${C.white};overflow-y:auto;animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0;transform:scale(.98)}}
+.ahero{height:250px;border-radius:0 0 50% 50% / 0 0 70px 70px;background:${C.choc};position:relative;overflow:hidden;display:grid;place-items:center;color:${C.white}}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;background:${C.cream};border-radius:999px;padding:5px;margin:-28px auto 0;max-width:340px;box-shadow:0 14px 30px -16px rgba(90,64,55,.5)}
+.seg i{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);border-radius:999px;background:#fff;transition:left .35s cubic-bezier(.3,.8,.3,1)}
+.seg button{position:relative;padding:12px;font-size:15px;font-weight:400}
+.fl{position:relative;margin-top:14px}.fl input{width:100%;padding:24px 18px 10px;border-radius:20px;border:1.5px solid ${C.sand};background:#fff;font:inherit;color:${C.choc};outline:none;transition:border-color .2s}
+.fl input:focus{border-color:${C.nude}}.fl span{position:absolute;left:19px;top:17px;font-size:16px;color:${C.cacao};pointer-events:none;transition:all .2s}
+.fl input:focus+span,.fl input:not(:placeholder-shown)+span{top:8px;font-size:12px}
+.eye{position:absolute;right:16px;top:17px;font-size:13px;color:${C.cacao}}
+.meter{display:flex;gap:6px;margin-top:10px}.meter b{flex:1;height:4px;border-radius:2px;background:${C.sand};transition:background .3s}
+.soc{display:grid;grid-template-columns:1fr 1fr;gap:10px}.soc button{padding:14px;border-radius:18px;border:1.5px solid ${C.sand};background:#fff;font-weight:400}
+.err{color:#9A4B45;font-size:14px;margin:10px 0 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}
+.cal span{aspect-ratio:3/4;border-radius:40px 40px 6px 6px;background:${C.white};display:grid;place-items:end center;font-size:11px;padding-bottom:4px;color:${C.cacao}}
+.cal span.today{outline:1.5px solid ${C.choc}}
+.chk{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:18px;background:#fff;margin-top:8px;text-align:left;transition:all .25s}
+.chk i{width:24px;height:24px;border-radius:50%;border:1.5px solid ${C.nude};display:grid;place-items:center;font-style:normal;font-size:13px;transition:all .25s}
+.chk.on{background:${C.rose}}.chk.on i{background:${C.choc};border-color:${C.choc};color:#fff}
+.w{display:inline-block;animation:word .9s cubic-bezier(.2,.8,.2,1) both;filter:blur(0)}
+@keyframes word{from{opacity:0;transform:translateY(24px);filter:blur(8px)}}
+.spk{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px #fff;animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.shim{position:relative;overflow:hidden}.shim::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(232,207,204,.7) 50%,transparent 65%);transform:translateX(-100%);animation:sh 3.2s ease-in-out infinite}
+@keyframes sh{60%,100%{transform:translateX(100%)}}
+.mq{overflow:hidden;margin:34px -18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq div{display:flex;gap:12px;width:max-content;animation:mq 28s linear infinite}
+.mq span{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;background:${C.cream};white-space:nowrap;font-size:14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tilt{transition:transform .15s ease-out;transform-style:preserve-3d;will-change:transform}
+.tilt .gl{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.55),transparent 55%);opacity:0;transition:opacity .2s}
+.tilt:hover .gl{opacity:1}
+.beam{position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a),transparent 70%,${C.rose} 85%,#fff 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 5s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes beam{to{--a:360deg}}
+@media (prefers-reduced-motion:reduce){.w,.spk,.shim::after,.mq div,.beam{animation:none}}
+.stat{background:${C.cream};border-radius:26px;padding:20px}.stat .n{font-size:40px;font-weight:300}
+`;
+
+const Ico = ({ d, s = 22 }) => (
+  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+const I = {
+  home: "M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z",
+  book: "M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 5v16",
+  spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6",
+  bag: "M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2",
+  user: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
+  heart: "M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z",
+};
+
+/* Icônes 3D : glyphes pleins en dégradé + reflet brillant + ombre portée */
+const G = {
+  home: { d: "M12 2.8l9 7.4V20a1.2 1.2 0 01-1.2 1.2h-5.3v-6h-5v6H4.2A1.2 1.2 0 013 20v-9.8z", g: [C.rose, C.nude, C.choc] },
+  book: { d: "M5 3.5A1.5 1.5 0 016.5 2H18a2 2 0 012 2v17H7a2 2 0 01-2-2z", g: [C.sand, C.cacao, C.choc] },
+  spark: { d: "M12 1.5c1.1 5.6 3.1 7.7 9 9-5.9 1.3-7.9 3.4-9 11-1.1-7.6-3.1-9.7-9-11 5.9-1.3 7.9-3.4 9-9z", g: [C.white, C.rose, C.nude] },
+  bag: { d: "M4.5 8h15l-1.3 12.4a1.5 1.5 0 01-1.5 1.3H7.3a1.5 1.5 0 01-1.5-1.3zM8.5 8V6.5a3.5 3.5 0 017 0V8h-2V6.5a1.5 1.5 0 00-3 0V8z", g: [C.rose, C.cacao, C.choc] },
+  user: { d: "M12 12.5a5 5 0 100-10 5 5 0 000 10zM3 21.5c0-4.6 4-7.5 9-7.5s9 2.9 9 7.5z", g: [C.sand, C.nude, C.cacao] },
+  heart: { d: "M12 21s-9-5.3-9-12a5 5 0 019-3 5 5 0 019 3c0 6.7-9 12-9 12z", g: [C.rose, C.nude, "#A8706B"] },
+  drop: { d: "M12 2c4.5 5.6 7 9 7 12.5a7 7 0 01-14 0C5 11 7.5 7.6 12 2z", g: [C.white, C.rose, C.nude] },
+  leaf: { d: "M4 20C4 9.5 10.5 3.5 21 3.5 21 14 15 20 4 20z", g: [C.sand, C.cacao, C.choc] },
+  moon: { d: "M15 2.5A9.5 9.5 0 1021.5 15 7.5 7.5 0 0115 2.5z", g: [C.white, C.sand, C.cacao] },
+  wave: { d: "M3 9c3-4 6 3 9-1s6 3 9-1v5c-3 4-6-3-9 1s-6-3-9 1zM3 17c3-4 6 3 9-1s6 3 9-1v4H3z", g: [C.rose, C.nude, C.choc] },
+  box: { d: "M12 2l9 4.5v11L12 22l-9-4.5v-11zM12 11.5L3.8 7.2M12 11.5l8.2-4.3M12 11.5V21", g: [C.sand, C.cacao, C.choc] },
+};
+function Ico3D({ k, s = 26 }) {
+  const { d, g } = G[k];
+  return (
+    <svg width={s} height={s} viewBox="0 0 24 24" style={{ filter: `drop-shadow(0 3px 3px rgba(90,64,55,.35))`, overflow: "visible" }} aria-hidden="true">
+      <defs>
+        <linearGradient id={`b-${k}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={g[0]} /><stop offset=".55" stopColor={g[1]} /><stop offset="1" stopColor={g[2]} /></linearGradient>
+        <linearGradient id={`h-${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".75" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <path d={d} fill={`url(#b-${k})`} fillRule="evenodd" stroke={g[2]} strokeOpacity=".25" strokeWidth=".6" />
+      <path d={d} fill={`url(#h-${k})`} fillRule="evenodd" />
+    </svg>
+  );
+}
+const Tile = ({ k, bg = C.cream, s = 30 }) => (
+  <span className="tile3d" style={{ background: `linear-gradient(150deg,#fff,${bg})` }}><Ico3D k={k} s={s} /></span>
+);
+
+function Bottle({ shape, tone }) {
+  const body = { pump: [54, 96, 14], dropper: [50, 70, 12], jar: [86, 52, 12], book: [80, 104, 6] }[shape];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+      {shape !== "book" && <div style={{ width: shape === "jar" ? 92 : 22, height: shape === "jar" ? 18 : 22, background: C.choc, borderRadius: shape === "dropper" ? "11px 11px 3px 3px" : 4 }} />}
+      <div className="serif" style={{ width: body[0], height: body[1], borderRadius: body[2], background: `linear-gradient(160deg,${C.white},${tone[0]})`, boxShadow: "inset -6px 0 12px rgba(90,64,55,.12)", display: "grid", placeItems: "center", fontSize: 22, color: C.choc }}>L</div>
+    </div>
+  );
+}
+
+/* Connexion : à brancher sur Supabase Auth (signInWithPassword, signUp, signInWithOtp, signInWithOAuth, resetPasswordForEmail). */
+async function authCall(kind, data) { throw new Error("not-configured"); }
+
+function Auth({ onClose }) {
+  const [mode, setMode] = useState("in");
+  const [f, setF] = useState({ name: "", email: "", pw: "", agree: false });
+  const [show, setShow] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState("");
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  const strength = [/.{8,}/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((x) => x.test(f.pw)).length;
+  const run = async (kind) => {
+    setMsg("");
+    if (kind !== "google" && kind !== "apple" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) return setMsg("Enter a valid email address.");
+    if (kind === "in" && !f.pw) return setMsg("Enter your password.");
+    if (kind === "up" && (!f.name.trim() || strength < 3)) return setMsg(!f.name.trim() ? "Add your first name." : "Use 8+ characters with a capital letter and a number.");
+    if (kind === "up" && !f.agree) return setMsg("Accept the terms and privacy policy to create your account.");
+    setBusy(true);
+    try { await authCall(kind, f); onClose(); }
+    catch { setMsg("Accounts open soon: sign-in isn't connected yet, so nothing was sent or saved."); }
+    setBusy(false);
+  };
+  const up = mode === "up";
+  return (
+    <div className="auth" role="dialog" aria-label="Sign in to LURANIA">
+      <div className="ahero">
+        <div className="glow" style={{ opacity: 0.55 }} /><div className="moon" style={{ top: 40, width: 110, height: 110, marginLeft: -55 }} />
+        <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 18, left: 18, color: C.white, fontSize: 22 }}>✕</button>
+        <div style={{ position: "relative", textAlign: "center", marginTop: 90 }}>
+          <div className="serif" style={{ fontSize: 30, letterSpacing: ".42em", marginRight: "-.42em" }}>LURANIA</div>
+          <small style={{ opacity: 0.85 }}>{up ? "Begin your ritual" : "Welcome back"}</small>
+        </div>
+      </div>
+      <div className="seg"><i style={{ left: up ? "50%" : "5px" }} />
+        <button onClick={() => { setMode("in"); setMsg(""); }}>Sign in</button><button onClick={() => { setMode("up"); setMsg(""); }}>Create account</button></div>
+      <form className="pad" style={{ paddingTop: 18, paddingBottom: 40 }} onSubmit={(e) => { e.preventDefault(); run(mode); }} noValidate>
+        {up && <label className="fl"><input placeholder=" " value={f.name} onChange={set("name")} autoComplete="given-name" /><span>First name</span></label>}
+        <label className="fl"><input type="email" placeholder=" " value={f.email} onChange={set("email")} autoComplete="email" /><span>Email</span></label>
+        <label className="fl"><input type={show ? "text" : "password"} placeholder=" " value={f.pw} onChange={set("pw")} autoComplete={up ? "new-password" : "current-password"} /><span>Password</span>
+          <button type="button" className="eye" onClick={() => setShow(!show)}>{show ? "Hide" : "Show"}</button></label>
+        {up && <div className="meter" aria-label={`Password strength ${strength} of 4`}>{[0, 1, 2, 3].map((i) => <b key={i} style={{ background: i < strength ? [C.nude, C.nude, C.cacao, C.choc][strength - 1] : undefined }} />)}</div>}
+        {!up && <div style={{ textAlign: "right", marginTop: 10 }}><button type="button" style={{ fontSize: 14, color: C.cacao }} onClick={() => run("reset")}>Forgot password?</button></div>}
+        {up && <label style={{ display: "flex", gap: 10, fontSize: 13, marginTop: 14, color: C.cacao }}><input type="checkbox" checked={f.agree} onChange={set("agree")} />I accept the Terms and the Privacy Policy.</label>}
+        {msg && <p className="err" role="alert">{msg}</p>}
+        <button className="btn dark" style={{ width: "100%", marginTop: 18 }} disabled={busy}>{busy ? "Please wait…" : up ? "Create my account" : "Sign in"}</button>
+        {!up && <button type="button" className="btn" style={{ width: "100%", marginTop: 10, border: `1px solid ${C.sand}` }} onClick={() => run("magic")}>Email me a sign-in link</button>}
+        <p style={{ textAlign: "center", fontSize: 13, color: C.cacao, margin: "22px 0 12px" }}>or continue with</p>
+        <div className="soc"><button type="button" onClick={() => run("google")}>Google</button><button type="button" onClick={() => run("apple")}>Apple</button></div>
+      </form>
+    </div>
+  );
+}
+
+/* Glow Diary : état local. À brancher sur la table routine_logs (Supabase). */
+const dkey = (d) => d.toISOString().slice(0, 10);
+function Diary({ steps, log, setLog }) {
+  const today = new Date(), k = dkey(today), done = log[k] || [];
+  const toggle = (st) => setLog({ ...log, [k]: done.includes(st) ? done.filter((x) => x !== st) : [...done, st] });
+  let streak = 0; for (let d = new Date(today); (log[dkey(d)] || []).length >= steps.length; d.setDate(d.getDate() - 1)) streak++;
+  const y = today.getFullYear(), m = today.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  return (
+    <div className="rc" style={{ marginTop: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 14 }}><Tile k="moon" bg={C.rose} />
+        <div style={{ flex: 1 }}><div className="serif" style={{ fontSize: 26 }}>Glow diary</div><small style={{ color: C.cacao }}>{done.length}/{steps.length} steps today</small></div>
+        <div style={{ textAlign: "center" }}><div className="serif" style={{ fontSize: 34, lineHeight: 1 }}>{streak}</div><small>day streak</small></div></div>
+      {steps.map((st) => <button key={st} className={`chk ${done.includes(st) ? "on" : ""}`} onClick={() => toggle(st)}><i>{done.includes(st) ? "✓" : ""}</i>{st}</button>)}
+      <div className="cal">{Array.from({ length: first }, (_, i) => <b key={"e" + i} />)}
+        {Array.from({ length: days }, (_, i) => { const dk = dkey(new Date(Date.UTC(y, m, i + 1))), r = Math.min(1, (log[dk] || []).length / steps.length);
+          return <span key={i} className={i + 1 === today.getDate() ? "today" : ""} style={{ background: r ? `linear-gradient(to top,${C.nude} ${r * 100}%,${C.white} ${r * 100}%)` : undefined, color: r === 1 ? C.white : undefined }}>{i + 1}</span>; })}</div>
+    </div>
+  );
+}
+
+/* Partage : génère une image story 1080×1920 de la routine. */
+async function shareRitual(title, lines) {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, C.rose); g.addColorStop(0.5, C.nude); g.addColorStop(1, C.choc); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = "rgba(252,250,247,.92)"; x.beginPath(); x.moveTo(140, 1700); x.lineTo(140, 640); x.arc(540, 640, 400, Math.PI, 0); x.lineTo(940, 1700); x.closePath(); x.fill();
+  x.fillStyle = C.choc; x.textAlign = "center"; x.font = "500 64px Georgia"; x.fillText("L U R A N I A", 540, 160);
+  x.font = "italic 300 74px Georgia"; x.fillText(title, 540, 700);
+  x.font = "300 44px sans-serif"; lines.forEach((l, i) => x.fillText(`${i + 1}. ${l}`, 540, 860 + i * 90));
+  x.font = "300 38px sans-serif"; x.fillText("Your skin. Your ritual. Your glow.", 540, 1600);
+  const blob = await new Promise((res) => c.toBlob(res, "image/png")); const file = new File([blob], "my-lurania-ritual.png", { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "My LURANIA ritual" }); return "shared"; }
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = file.name; a.click(); URL.revokeObjectURL(u); return "downloaded";
+}
+
+/* Shop the article */
+function Reader({ a, onClose, add, addAll, toRoutine }) {
+  const items = PRODUCTS.filter((p) => a.products.includes(p.id)), sum = items.reduce((t, p) => t + p.price, 0);
+  return (
+    <div className="auth" role="dialog" aria-label={a.title}>
+      <div className="feat" style={{ borderRadius: "0 0 40px 40px", height: 360, background: `linear-gradient(200deg,${a.tone[0]},${a.tone[1]})` }}>
+        <div className="glow" style={{ opacity: 0.3 }} />
+        <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 18, left: 18, color: C.white, fontSize: 22 }}>✕</button>
+        <small style={{ position: "relative", opacity: 0.85 }}>{a.cat}, {a.read}</small><h3 className="serif">{a.title}</h3></div>
+      <div className="pad" style={{ paddingBottom: 60 }}>
+        {a.body.map((t, i) => <div className="step" key={i} style={i ? null : { borderTop: 0, marginTop: 14 }}><b className="serif" style={{ fontSize: 24 }}>{i + 1}</b><p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>{t}</p></div>)}
+        <div className="h2"><h2 className="serif" style={{ fontSize: 28 }}>Shop the article</h2><small>{items.length} products</small></div>
+        {items.map((p) => <div className="li" key={p.id}><span className="th" style={{ background: `linear-gradient(170deg,${p.tone[0]},${p.tone[1]})` }} />
+          <div style={{ flex: 1 }}><small style={{ color: C.cacao }}>{p.brand}</small><div>{p.name}</div><b>€{p.price}</b></div><button className="add" onClick={() => add(p)}>+</button></div>)}
+        <button className="btn dark" style={{ width: "100%", marginTop: 16 }} onClick={() => addAll(items)}>Add all to bag, €{sum}</button>
+        <button className="btn" style={{ width: "100%", marginTop: 10, border: `1px solid ${C.sand}` }} onClick={toRoutine}>Make it my routine</button>
+      </div>
+    </div>
+  );
+}
+
+/* Inspirés de Magic UI (Number Ticker), Aceternity (3D Card), React Bits (Split Text) — réécrits sans dépendance. */
+function Ticker({ n }) {
+  const [v, setV] = useState(0);
+  useEffect(() => { let raf, t0; const from = v; const step = (t) => { t0 ??= t; const p = Math.min(1, (t - t0) / 700); setV(Math.round(from + (n - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf); }, [n]);
+  return <>{v}</>;
+}
+const tilt = {
+  onPointerMove: (e) => { const el = e.currentTarget, b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+    el.style.transform = `perspective(700px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg) scale(1.02)`; el.style.setProperty("--x", x * 100 + "%"); el.style.setProperty("--y", y * 100 + "%"); },
+  onPointerLeave: (e) => { e.currentTarget.style.transform = ""; },
+};
+const PROMISES = [["drop", "Rituals for every skin and hair texture"], ["box", "Partner brands, clearly labelled"], ["book", "Digital guides and planners"], ["spark", "Routines built from real product data"], ["bag", "Delivery zones shown before checkout"]];
+
+/* PWA : installation + notifications */
+let installEvt = null;
+if (typeof window !== "undefined") window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; });
+function AppCard({ flash }) {
+  const can = typeof Notification !== "undefined";
+  const [perm, setPerm] = useState(can ? Notification.permission : "unsupported");
+  const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = window.matchMedia("(display-mode: standalone)").matches;
+  const install = async () => {
+    if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; flash(r.outcome === "accepted" ? "LURANIA installed" : "Installation cancelled"); }
+    else flash(ios ? "Tap Share, then Add to Home Screen" : "Use your browser menu: Install app");
+  };
+  const notify = async () => {
+    if (!can) return flash(ios && !standalone ? "Add LURANIA to your Home Screen first" : "Notifications aren't supported here");
+    const p = await Notification.requestPermission(); setPerm(p);
+    if (p !== "granted") return flash("Notifications blocked. You can allow them in your browser settings.");
+    const reg = await navigator.serviceWorker?.getRegistration();
+    const opts = { body: "Notifications are on. We'll remind you of your ritual.", icon: "/icon-192.png" };
+    reg ? reg.showNotification("LURANIA", opts) : new Notification("LURANIA", opts);
+  };
+  return (
+    <div className="rc" style={{ marginTop: 14 }}>
+      {[["box", "Install the app", standalone ? "Installed on this device" : "Open LURANIA from your home screen", install, standalone],
+        ["spark", "Ritual reminders", perm === "granted" ? "On for this device" : "Get a gentle nudge for your routine", notify, perm === "granted"]].map(([k, t, d, fn, ok]) => (
+        <button key={t} className="li" onClick={fn} disabled={ok} style={{ marginTop: 0, marginBottom: 10 }}>
+          <Tile k={k} bg={C.rose} s={26} /><span style={{ flex: 1 }}>{t}<br /><small style={{ color: C.cacao }}>{d}</small></span><span style={{ color: C.cacao }}>{ok ? "✓" : "›"}</span></button>))}
+    </div>
+  );
+}
+
+export default function LuraniaApp() {
+  const [tab, setTab] = useState("home");
+  const [favs, setFavs] = useState(new Set());
+  const [cart, setCart] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [cat, setCat] = useState("All");
+  const [ans, setAns] = useState([]);
+  const [detail, setDetail] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [art, setArt] = useState(null);
+  const [log, setLog] = useState({});
+  const [mini, setMini] = useState(false);
+  useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
+
+  const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 1800); };
+  const add = (p) => { setCart((c) => [...c, p]); flash(`${p.name} added to your bag`); };
+  const toggleFav = (id) => setFavs((f) => { const n = new Set(f); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const diarySteps = ans.length >= QUIZ.length && PRODUCTS.some((p) => p.cat === ans[0]) ? PRODUCTS.filter((p) => p.cat === ans[0]).map((p) => p.name) : ["Cleanse", "Treat", "Moisturize", "Five quiet minutes"];
+  const total = cart.reduce((s, p) => s + p.price, 0);
+  const shown = useMemo(() => PRODUCTS.filter((p) => cat === "All" || p.cat === cat), [cat]);
+
+  const Card = ({ p }) => (
+    <div className="pc tilt" {...tilt} style={{ position: "relative" }}>
+      <span className="gl" />
+      <div className="pimg" style={{ background: `linear-gradient(170deg,${p.tone[0]},${p.tone[1]}55)` }}>
+        <button className="fav" aria-label="Save to favorites" onClick={() => toggleFav(p.id)} style={{ color: favs.has(p.id) ? C.nude : C.cacao }}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill={favs.has(p.id) ? C.nude : "none"} stroke="currentColor" strokeWidth="1.6"><path d={I.heart} /></svg>
+        </button>
+        <Bottle shape={p.shape} tone={p.tone} />
+      </div>
+      <div className="b">
+        <div className="brand">{p.brand}</div>
+        <div className="pname">{p.name}</div>
+        <div className="pfoot"><span className="price">€{p.price}</span><button className="add" aria-label={`Add ${p.name} to bag`} onClick={() => add(p)}>+</button></div>
+      </div>
+    </div>
+  );
+
+  const Articles = () => (
+    <div className="scroll">
+      {ARTICLES.map((a) => (
+        <button key={a.id} className="ac" onClick={() => setArt(a)} style={{ textAlign: "left", background: `linear-gradient(200deg,${a.tone[0]},${a.tone[1]})` }}>
+          <small style={{ opacity: 0.8 }}>{a.cat}, {a.read}</small>
+          <h3 className="serif">{a.title}</h3>
+        </button>
+      ))}
+    </div>
+  );
+
+  const Routine = () => {
+    const step = ans.length, done = step >= QUIZ.length;
+    const picks = PRODUCTS.filter((p) => p.cat === ans[0]);
+    const sum = picks.reduce((t, p) => t + p.price, 0);
+    const download = () => {
+      const txt = `LURANIA — My ritual\n${ans.join(", ")}${detail ? ", " + detail : ""}\n\n` + picks.map((p, i) => `${i + 1}. ${p.name} (${p.brand}) €${p.price}`).join("\n");
+      const u = URL.createObjectURL(new Blob([txt], { type: "text/plain" })); const l = document.createElement("a"); l.href = u; l.download = "lurania-ritual.txt"; l.click(); URL.revokeObjectURL(u);
+    };
+    return (
+      <div className="rc">
+        {!done ? (
+          <>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <small style={{ color: C.cacao }}>Step {step + 1} of {QUIZ.length}</small>
+              {step > 0 && <button onClick={() => setAns(ans.slice(0, -1))} style={{ color: C.cacao, fontSize: 14 }}>‹ Back</button>}
+            </div>
+            <div className="bar"><i style={{ width: `${((step + 1) / QUIZ.length) * 100}%` }} /></div>
+            <h3 className="serif" style={{ fontSize: 30, fontWeight: 300, margin: "14px 0 4px" }}>{QUIZ[step].q}</h3>
+            {QUIZ[step].o.map(([o, k]) => <button key={o} className="qo" onClick={() => setAns([...ans, o])}><Tile k={k} bg={C.rose} s={24} />{o}</button>)}
+            {step === 1 && DETAILS[ans[0]] && (
+              <><p style={{ margin: "18px 0 0", fontSize: 14, color: C.cacao }}>Optional: your {ans[0] === "Skincare" ? "skin type" : "hair texture"}</p>
+                <div className="qg">{DETAILS[ans[0]].map((d) => <button key={d} className={detail === d ? "on" : ""} onClick={() => setDetail(detail === d ? "" : d)}>{d}</button>)}</div></>
+            )}
+          </>
+        ) : (
+          <>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}><Tile k="spark" bg={C.rose} />
+              <div><h3 className="serif" style={{ fontSize: 30, fontWeight: 300, margin: 0 }}>Your {ans[1].toLowerCase()} ritual</h3>
+                <small style={{ color: C.cacao }}>{[...ans, detail].filter(Boolean).join(", ")}</small></div></div>
+            {picks.map((p, i) => (
+              <div className="step" key={p.id}><b>{i + 1}</b><div style={{ flex: 1 }}>{p.name}<br /><small style={{ color: C.cacao }}>{p.brand}, €{p.price}</small></div><button className="add" onClick={() => add(p)}>+</button></div>
+            ))}
+            {picks.length === 0 ? <p>No product matches this category in the catalogue yet.</p> : <div className="step"><b style={{ flex: 1 }}>Estimated total</b><b>€{sum}</b></div>}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 16 }}>
+              <button className="btn dark" disabled={!picks.length} onClick={() => { setCart((c) => [...c, ...picks]); flash("Ritual added to your bag"); }}>Add all to bag</button>
+              <button className="btn" style={{ border: `1px solid ${C.choc}` }} onClick={download}>Download</button>
+              <button className="btn" style={{ gridColumn: "1 / -1", background: C.rose }} onClick={() => shareRitual(`My ${ans[1].toLowerCase()} ritual`, picks.map((p) => p.name)).then((r) => flash(r === "shared" ? "Ritual shared" : "Story image downloaded")).catch(() => {})}>Share as a story</button>
+              <button className="btn" style={{ border: `1px solid ${C.sand}` }} onClick={() => setAuthOpen(true)}>Save ritual</button>
+              <button className="btn" style={{ border: `1px solid ${C.sand}` }} onClick={() => { setAns([]); setDetail(""); }}>Start again</button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  const Newsletter = () => {
+    const [email, setEmail] = useState(""), [ok, setOk] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
+    const submit = async (e) => {
+      e.preventDefault();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setMsg("Enter a valid email address, like name@example.com.");
+      if (!ok) return setMsg("Tick the box to agree to receive our emails.");
+      setBusy(true); setMsg("");
+      try { await subscribeNewsletter(email); setMsg("Subscribed. Check your inbox to confirm."); setEmail(""); }
+      catch { setMsg("Subscriptions open soon: the newsletter service is not connected yet, so your email was not saved."); }
+      setBusy(false);
+    };
+    return (
+      <form className="nl" onSubmit={submit} noValidate>
+        <span className="beam" />
+        <div className="glow" style={{ opacity: 0.3 }} />
+        <div style={{ position: "relative" }}>
+          <Tile k="spark" bg={C.rose} />
+          <h3 className="serif" style={{ fontSize: 32, fontWeight: 300, margin: "16px 0 6px" }}>A little glow in your inbox.</h3>
+          <p style={{ margin: 0, opacity: 0.85 }}>One letter a week: new rituals, stories and first access to the LURANIA collection.</p>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Email address" />
+          <label><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />I agree to receive LURANIA emails. Unsubscribe anytime.</label>
+          <button className="btn" style={{ width: "100%" }} disabled={busy}>{busy ? "Subscribing…" : "Subscribe"}</button>
+          {msg && <p role="status" style={{ fontSize: 14, margin: "12px 0 0" }}>{msg}</p>}
+        </div>
+      </form>
+    );
+  };
+
+  const tabs = [["home", "Home", "home"], ["discover", "Discover", "book"], ["routine", "Routine", "spark"], ["shop", "Shop", "bag"], ["glow", "My glow", "user"]];
+
+  return (
+    <div className="lu">
+      <style>{css}</style>
+      <header className={`top ${mini ? "mini" : ""}`}>
+        <button className="ib" aria-label="Favorites" onClick={() => setTab("glow")}><Ico3D k="heart" />{favs.size > 0 && <span className="dot">{favs.size}</span>}</button>
+        <button className="lg serif" aria-label="LURANIA home" onClick={() => { setTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+          <span className="mono">L</span>
+          <span className="word logo">{"URANIA".split("").map((c, i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>{c}</span>)}</span>
+        </button>
+        <button className="ib" aria-label="Open bag" onClick={() => setCartOpen(true)}><Ico3D k="bag" />{cart.length > 0 && <span className="dot">{cart.length}</span>}</button>
+      </header>
+
+      <main className="pad">
+        {tab === "home" && (
+          <>
+            <section className="hero">
+              <div className="glow" /><div className="moon" />
+              {[[18, 22], [72, 14], [84, 40], [12, 52], [60, 30], [35, 12], [90, 62]].map(([l, t], i) => <i key={i} className="spk" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.4}s` }} />)}
+              <h1 className="serif">{["Your skin.", "Your ritual.", "Your glow."].map((w, i) => <span key={i} className="w" style={{ animationDelay: `${0.3 + i * 0.25}s` }}>{w}<br /></span>)}</h1>
+              <p>Discover beauty, create your rituals and embrace your glow.</p>
+              <div className="row"><button className="btn shim" onClick={() => setTab("discover")}>Explore LURANIA</button><button className="btn alt" onClick={() => setTab("routine")}>Create my routine</button></div>
+            </section>
+            <div className="cats">{[["drop", "Skincare", C.rose], ["wave", "Haircare", C.sand], ["leaf", "Bodycare", C.cream], ["moon", "Self-care", C.rose]].map(([k, l, b]) => (
+              <button key={l} onClick={() => { setCat(l === "Self-care" ? "All" : l); setTab("shop"); }}><Tile k={k} bg={b} />{l}</button>))}</div>
+            <div className="mq" aria-label="LURANIA promises"><div>{[...PROMISES, ...PROMISES].map(([k, t], i) => <span key={i}><Ico3D k={k} s={22} />{t}</span>)}</div></div>
+            <div className="h2"><h2 className="serif">Chosen for you</h2><button onClick={() => setTab("shop")}><small>See all</small></button></div>
+            <div className="scroll">{PRODUCTS.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
+            <div className="h2"><h2 className="serif">Fresh from the magazine</h2></div>
+            <Articles />
+            <div className="h2"><h2 className="serif">Build your ritual</h2></div>
+            <Routine />
+            <div className="h2"><h2 className="serif">Digital corner</h2></div>
+            <div className="scroll">{PRODUCTS.filter((p) => p.cat === "Digital").map((p) => <Card key={p.id} p={p} />)}</div>
+            <Newsletter />
+          </>
+        )}
+        {tab === "discover" && (
+          <>
+            <div className="h2"><h2 className="serif">Discover</h2></div>
+            <div className="feat" style={{ background: `linear-gradient(200deg,${C.nude},${C.choc})` }}>
+              <div className="glow" style={{ opacity: 0.35 }} />
+              <small style={{ position: "relative", opacity: 0.85 }}>Haircare, 6 min</small>
+              <h3 className="serif">{ARTICLES[0].title}</h3>
+              <div className="row" style={{ marginTop: 18 }}><button className="btn" onClick={() => setArt(ARTICLES[0])}>Read and shop</button></div>
+            </div>
+            <div className="h2"><h2 className="serif" style={{ fontSize: 26 }}>Latest stories</h2></div>
+            {ARTICLES.slice(1).map((a) => (
+              <div className="li" key={a.id}><span className="th" style={{ background: `linear-gradient(200deg,${a.tone[0]},${a.tone[1]})` }} />
+                <div style={{ flex: 1, cursor: "pointer" }} onClick={() => setArt(a)}><small style={{ color: C.cacao }}>{a.cat}, {a.read}</small><div className="serif" style={{ fontSize: 21, lineHeight: 1.15 }}>{a.title}</div></div>
+                <button aria-label="Save story" onClick={() => flash("Story saved")}><Ico3D k="heart" s={22} /></button></div>
+            ))}
+            <Newsletter />
+          </>
+        )}
+        {tab === "routine" && (<><div className="h2"><h2 className="serif">My routine</h2></div><Routine /><Diary steps={diarySteps} log={log} setLog={setLog} /></>)}
+        {tab === "shop" && (
+          <>
+            <div className="h2"><h2 className="serif">Shop</h2></div>
+            <div className="banner"><div className="glow" style={{ opacity: 0.45 }} />
+              <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}><Tile k="box" bg={C.rose} />
+                <div><div className="serif" style={{ fontSize: 26, lineHeight: 1.1 }}>The LURANIA Selection</div><small style={{ opacity: 0.85 }}>Partner brands, chosen with care</small></div></div></div>
+            <div className="chips">{["All", "Skincare", "Haircare", "Bodycare", "Digital"].map((c) => <button key={c} className={`chip ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>{c}</button>)}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 14, marginTop: 18 }}>{shown.map((p) => <Card key={p.id} p={p} />)}</div>
+          </>
+        )}
+        {tab === "glow" && (
+          <>
+            <div className="h2"><h2 className="serif">My glow</h2></div>
+            <div className="prof"><span className="av" /><div style={{ flex: 1 }}><div className="serif" style={{ fontSize: 26 }}>Welcome</div><small style={{ color: C.cacao }}>Sign in to save your rituals</small></div>
+              <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button></div>
+            <Diary steps={diarySteps} log={log} setLog={setLog} />
+            <AppCard flash={flash} />
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14 }}>
+              <div className="stat"><Tile k="heart" bg={C.rose} s={26} /><div className="n serif"><Ticker n={favs.size} /></div><small>Favorites</small></div>
+              <div className="stat"><Tile k="bag" bg={C.sand} s={26} /><div className="n serif"><Ticker n={cart.length} /></div><small>In my bag</small></div>
+            </div>
+            {[["spark", "My routines", C.rose], ["box", "My orders", C.sand], ["book", "Digital library", C.cream], ["user", "Preferences", C.rose]].map(([k, l, bg]) => (
+              <button className="li" key={l} onClick={() => (l === "My routines" ? setTab("routine") : setAuthOpen(true))}>
+                <Tile k={k} bg={bg} s={26} /><span style={{ flex: 1, fontSize: 17 }}>{l}</span><span style={{ color: C.cacao, fontSize: 22 }}>›</span></button>
+            ))}
+            {favs.size > 0 && <><div className="h2"><h2 className="serif" style={{ fontSize: 26 }}>Saved products</h2></div>
+              <div className="scroll">{PRODUCTS.filter((p) => favs.has(p.id)).map((p) => <Card key={p.id} p={p} />)}</div></>}
+          </>
+        )}
+      </main>
+
+      <nav className="nav">
+        {tabs.map(([k, l, d]) => (
+          <button key={k} className={`tab ${tab === k ? "on" : ""}`} onClick={() => { setTab(k); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Ico3D k={d} />{l}</button>
+        ))}
+      </nav>
+
+      {cartOpen && (
+        <div className="sheet" onClick={() => setCartOpen(false)}>
+          <div onClick={(e) => e.stopPropagation()}>
+            <h3 className="serif" style={{ fontSize: 30, fontWeight: 300, margin: 0 }}>Your bag</h3>
+            {cart.length === 0 ? <p>Your bag is empty. Add a product to start your ritual.</p> : cart.map((p, i) => (
+              <div className="step" key={i}><div style={{ flex: 1 }}>{p.name}<br /><small style={{ color: C.cacao }}>{p.brand}</small></div><span>€{p.price}</span><button onClick={() => setCart(cart.filter((_, j) => j !== i))} aria-label="Remove">✕</button></div>
+            ))}
+            <div className="step"><b style={{ flex: 1 }}>Subtotal</b><b>€{total}</b></div>
+            <button className="btn dark" style={{ width: "100%" }} disabled={!cart.length} onClick={() => flash("Checkout not connected yet")}>Checkout</button>
+          </div>
+        </div>
+      )}
+      {toast && <div className="toast">{toast}</div>}
+      {art && <Reader a={art} onClose={() => setArt(null)} add={add} addAll={(it) => { setCart((c) => [...c, ...it]); flash("Article products added to your bag"); }} toRoutine={() => { setArt(null); setAns([]); setTab("routine"); }} />}
+      {authOpen && <Auth onClose={() => setAuthOpen(false)} />}
+    </div>
+  );
+}
