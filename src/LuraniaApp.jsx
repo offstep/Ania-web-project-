@@ -207,7 +207,7 @@ function Auth({ onClose }) {
     if (kind === "up" && !f.agree) return setMsg("Accept the terms and privacy policy to create your account.");
     setBusy(true);
     try { await authCall(kind, f); onClose(); }
-    catch { setMsg("Accounts open soon: sign-in isn't connected yet, so nothing was sent or saved."); }
+    catch (error) { setMsg(error?.message || "We could not complete this request. Please try again."); }
     setBusy(false);
   };
   const up = mode === "up";
@@ -442,7 +442,7 @@ export default function LuraniaApp() {
       if (!ok) return setMsg("Tick the box to agree to receive our emails.");
       setBusy(true); setMsg("");
       try { await subscribeNewsletter(email); setMsg("Subscribed. Check your inbox to confirm."); setEmail(""); }
-      catch { setMsg("Subscriptions open soon: the newsletter service is not connected yet, so your email was not saved."); }
+      catch (error) { setMsg(error?.message || "We could not save your subscription. Please try again."); }
       setBusy(false);
     };
     return (
