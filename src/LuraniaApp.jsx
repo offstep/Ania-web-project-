@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { authCall, subscribeNewsletter, getCurrentUser, watchAuth, signOut, isSupabaseConfigured } from "./lib/backend.js";
+import { authCall, subscribeNewsletter, getCurrentUser, watchAuth, signOut, isSupabaseConfigured, loadActiveProducts, loadUserFavorites, addFavorite, removeFavorite } from "./lib/backend.js";
 
 /* LURANIA — front React (mobile-first). Données de DÉMO ci-dessous : à remplacer par Supabase (tables products, articles, digital_products). */
 const C = { cream: "#F5EFE8", sand: "#DCCBBC", choc: "#5A4037", cacao: "#8B6B5D", rose: "#E8CFCC", nude: "#C99F9A", white: "#FCFAF7" };
@@ -352,15 +352,38 @@ export default function LuraniaApp() {
   const [log, setLog] = useState({});
   const [mini, setMini] = useState(false);
   const [user, setUser] = useState(null);
+  const [catalogue, setCatalogue] = useState(PRODUCTS);
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
-  useEffect(() => { if (!isSupabaseConfigured) return; let active = true; getCurrentUser().then((current) => { if (active) setUser(current); }).catch(() => {}); const { data: { subscription } } = watchAuth((current) => { if (active) setUser(current); }); return () => { active = false; subscription.unsubscribe(); }; }, []);
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    loadActiveProducts().then((rows) => { if (active && rows.length) setCatalogue(rows); }).catch((error) => console.warn("LURANIA catalogue unavailable:", error.message));
+    getCurrentUser().then((current) => { if (active) setUser(current); }).catch(() => {});
+    const { data: { subscription } } = watchAuth((current) => { if (active) setUser(current); });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+  useEffect(() => {
+    if (!user || !isSupabaseConfigured) { setFavs(new Set()); return; }
+    let active = true;
+    loadUserFavorites().then((ids) => { if (active) setFavs(new Set(ids)); }).catch((error) => console.warn("LURANIA favourites unavailable:", error.message));
+    return () => { active = false; };
+  }, [user?.id]);
 
   const flash = (m) => { setToast(m); setTimeout(() => setToast(""), 1800); };
   const add = (p) => { setCart((c) => [...c, p]); flash(`${p.name} added to your bag`); };
-  const toggleFav = (id) => setFavs((f) => { const n = new Set(f); n.has(id) ? n.delete(id) : n.add(id); return n; });
-  const diarySteps = ans.length >= QUIZ.length && PRODUCTS.some((p) => p.cat === ans[0]) ? PRODUCTS.filter((p) => p.cat === ans[0]).map((p) => p.name) : ["Cleanse", "Treat", "Moisturize", "Five quiet minutes"];
+  const toggleFav = async (id) => {
+    const wasSaved = favs.has(id);
+    setFavs((current) => { const next = new Set(current); wasSaved ? next.delete(id) : next.add(id); return next; });
+    if (!user || typeof id !== "string") return;
+    try { if (wasSaved) await removeFavorite(id); else await addFavorite(id, user.id); }
+    catch (error) {
+      setFavs((current) => { const next = new Set(current); wasSaved ? next.add(id) : next.delete(id); return next; });
+      flash(error?.message || "Could not sync this favourite.");
+    }
+  };
+  const diarySteps = ans.length >= QUIZ.length && catalogue.some((p) => p.cat === ans[0]) ? catalogue.filter((p) => p.cat === ans[0]).map((p) => p.name) : ["Cleanse", "Treat", "Moisturize", "Five quiet minutes"];
   const total = cart.reduce((s, p) => s + p.price, 0);
-  const shown = useMemo(() => PRODUCTS.filter((p) => cat === "All" || p.cat === cat), [cat]);
+  const shown = useMemo(() => catalogue.filter((p) => cat === "All" || p.cat === cat), [cat, catalogue]);
 
   const Card = ({ p }) => (
     <div className="pc tilt" {...tilt} style={{ position: "relative" }}>
@@ -369,7 +392,7 @@ export default function LuraniaApp() {
         <button className="fav" aria-label="Save to favorites" onClick={() => toggleFav(p.id)} style={{ color: favs.has(p.id) ? C.nude : C.cacao }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill={favs.has(p.id) ? C.nude : "none"} stroke="currentColor" strokeWidth="1.6"><path d={I.heart} /></svg>
         </button>
-        <Bottle shape={p.shape} tone={p.tone} />
+        {p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" style={{ width: "78%", height: "78%", objectFit: "contain", borderRadius: 14 }} /> : <Bottle shape={p.shape} tone={p.tone} />}
       </div>
       <div className="b">
         <div className="brand">{p.brand}</div>
@@ -392,7 +415,7 @@ export default function LuraniaApp() {
 
   const Routine = () => {
     const step = ans.length, done = step >= QUIZ.length;
-    const picks = PRODUCTS.filter((p) => p.cat === ans[0]);
+    const picks = catalogue.filter((p) => p.cat === ans[0]);
     const sum = picks.reduce((t, p) => t + p.price, 0);
     const download = () => {
       const txt = `LURANIA — My ritual\n${ans.join(", ")}${detail ? ", " + detail : ""}\n\n` + picks.map((p, i) => `${i + 1}. ${p.name} (${p.brand}) €${p.price}`).join("\n");
@@ -492,13 +515,13 @@ export default function LuraniaApp() {
               <button key={l} onClick={() => { setCat(l === "Self-care" ? "All" : l); setTab("shop"); }}><Tile k={k} bg={b} />{l}</button>))}</div>
             <div className="mq" aria-label="LURANIA promises"><div>{[...PROMISES, ...PROMISES].map(([k, t], i) => <span key={i}><Ico3D k={k} s={22} />{t}</span>)}</div></div>
             <div className="h2"><h2 className="serif">Chosen for you</h2><button onClick={() => setTab("shop")}><small>See all</small></button></div>
-            <div className="scroll">{PRODUCTS.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
+            <div className="scroll">{catalogue.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
             <div className="h2"><h2 className="serif">Fresh from the magazine</h2></div>
             <Articles />
             <div className="h2"><h2 className="serif">Build your ritual</h2></div>
             <Routine />
             <div className="h2"><h2 className="serif">Digital corner</h2></div>
-            <div className="scroll">{PRODUCTS.filter((p) => p.cat === "Digital").map((p) => <Card key={p.id} p={p} />)}</div>
+            <div className="scroll">{catalogue.filter((p) => p.cat === "Digital").map((p) => <Card key={p.id} p={p} />)}</div>
             <Newsletter />
           </>
         )}
@@ -547,7 +570,7 @@ export default function LuraniaApp() {
                 <Tile k={k} bg={bg} s={26} /><span style={{ flex: 1, fontSize: 17 }}>{l}</span><span style={{ color: C.cacao, fontSize: 22 }}>›</span></button>
             ))}
             {favs.size > 0 && <><div className="h2"><h2 className="serif" style={{ fontSize: 26 }}>Saved products</h2></div>
-              <div className="scroll">{PRODUCTS.filter((p) => favs.has(p.id)).map((p) => <Card key={p.id} p={p} />)}</div></>}
+              <div className="scroll">{catalogue.filter((p) => favs.has(p.id)).map((p) => <Card key={p.id} p={p} />)}</div></>}
           </>
         )}
       </main>
