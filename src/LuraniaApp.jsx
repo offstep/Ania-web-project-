@@ -349,7 +349,7 @@ if (typeof window !== "undefined") window.addEventListener("beforeinstallprompt"
 function AppCard({ flash }) {
   const can = typeof Notification !== "undefined";
   const [perm, setPerm] = useState(can ? Notification.permission : "unsupported");
-  const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = window.matchMedia("(display-mode: standalone)").matches;
+  const ios = /iphone|ipad/i.test(navigator.userAgent), standalone = typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches;
   const install = async () => {
     if (installEvt) { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; flash(r.outcome === "accepted" ? "LURANIA installed" : "Installation cancelled"); }
     else flash(ios ? "Tap Share, then Add to Home Screen" : "Use your browser menu: Install app");
@@ -422,8 +422,13 @@ export default function LuraniaApp() {
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
   useEffect(() => { const onKey = (e) => e.key === "Escape" && setMenuOpen(false); window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
   useEffect(() => {
+    const elements = document.querySelectorAll(".reveal");
+    if (typeof IntersectionObserver === "undefined") {
+      elements.forEach((el) => el.classList.add("in"));
+      return;
+    }
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("in"); }), { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
-    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [tab, catalogue.length]);
   useEffect(() => {
