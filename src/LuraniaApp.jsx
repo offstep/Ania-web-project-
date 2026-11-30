@@ -372,6 +372,21 @@ function AppCard({ flash }) {
   );
 }
 
+function createVisitorId() {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch {}
+  return "xxxxxxxxyxxx4xxxyxxxxxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 3 | 8)).toString(16);
+  });
+}
+
 export default function LuraniaApp() {
   const [tab, setTab] = useState("home");
   const [favs, setFavs] = useState(new Set());
@@ -396,7 +411,13 @@ export default function LuraniaApp() {
   const [productQty, setProductQty] = useState(1);
   const [catalogue, setCatalogue] = useState(PRODUCTS);
   const [locationChoice, setLocationChoice] = useState(() => { try { return sessionStorage.getItem("lurania-location-consent") === "yes"; } catch { return false; } });
-  const [visitorId] = useState(() => { try { let id = sessionStorage.getItem("lurania-visitor-id"); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("lurania-visitor-id", id); } return id; } catch { return crypto.randomUUID(); } });
+  const [visitorId] = useState(() => {
+    try {
+      let id = sessionStorage.getItem("lurania-visitor-id");
+      if (!id) { id = createVisitorId(); sessionStorage.setItem("lurania-visitor-id", id); }
+      return id;
+    } catch { return createVisitorId(); }
+  });
 
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
   useEffect(() => { const onKey = (e) => e.key === "Escape" && setMenuOpen(false); window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
