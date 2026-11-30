@@ -34,9 +34,14 @@ function showFatalError(title, detail) {
 
 window.addEventListener("error", (event) => {
   const target = event.target;
-  if (target && target !== window && (target.src || target.href)) {
-    showFatalError("Impossible de charger une ressource de l’application", target.src || target.href);
-    return;
+  if (target && target !== window) {
+    const tag = target.tagName;
+    const isScript = tag === "SCRIPT";
+    const isStylesheet = tag === "LINK" && target.rel === "stylesheet";
+    if (isScript || isStylesheet) {
+      showFatalError("Impossible de charger un fichier nécessaire à l’application", target.src || target.href || tag);
+      return;
+    }
   }
   showFatalError(event.message || "Erreur JavaScript", event.error?.stack || event.filename || "");
 });
