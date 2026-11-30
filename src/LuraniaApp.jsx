@@ -41,6 +41,10 @@ const css = `
 .moon{position:absolute;top:64px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle at 35% 35%,${C.white},${C.rose} 60%,transparent 72%);box-shadow:0 0 90px ${C.rose}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.glow{animation:none}}
+.product-modal{position:fixed;inset:0;z-index:75;background:rgba(50,35,30,.24);backdrop-filter:blur(12px);display:flex;align-items:flex-end;justify-content:center}.product-sheet{width:100%;max-width:720px;max-height:94vh;overflow:auto;background:#FCFAF7;border-radius:36px 36px 0 0;box-shadow:0 -30px 90px -40px rgba(50,35,30,.65);animation:productUp .5s cubic-bezier(.2,.8,.2,1)}@keyframes productUp{from{opacity:0;transform:translateY(70px) scale(.98)}to{opacity:1;transform:none}}.product-visual{height:330px;margin:12px;border-radius:28px;position:relative;display:grid;place-items:center;overflow:hidden;transform-style:preserve-3d}.product-visual:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.22);filter:blur(30px);animation:float 5s ease-in-out infinite}.product-body{padding:8px 24px 34px}.product-brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8B6B5D}.product-title{font-size:42px;line-height:.98;font-weight:300;margin:6px 0 10px}.product-price{font-size:22px;font-weight:500}.product-description{color:#8B6B5D;line-height:1.65;font-size:14px;margin:18px 0}.product-actions{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-top:20px}.qty{display:grid;grid-template-columns:1fr 1fr;align-items:center;border:1px solid #DCCBBC;border-radius:18px;overflow:hidden;background:#fff}.qty button{height:100%;font-size:18px}.qty span{grid-column:1/-1;grid-row:1;text-align:center;pointer-events:none}.product-close{position:absolute;top:20px;right:20px;width:42px;height:42px;border-radius:15px;background:rgba(252,250,247,.9);z-index:2}
+.checkout{position:fixed;inset:0;z-index:76;background:#FCFAF7;overflow:auto;animation:fadein .3s ease}.checkout-wrap{width:min(1100px,100%);margin:0 auto;padding:18px 18px 150px}.checkout-top{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2;padding:10px 0 16px;background:rgba(252,250,247,.88);backdrop-filter:blur(16px)}.checkout-brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:25px;letter-spacing:.25em}.checkout-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:12px}.checkout-card{background:#fff;border:1px solid rgba(220,203,187,.7);border-radius:28px;padding:22px;box-shadow:0 18px 45px -34px rgba(90,64,55,.45)}.checkout-card h2{font-size:28px;font-weight:300;margin:0 0 16px}.checkout-step{display:flex;gap:12px;align-items:center;margin:18px 0 10px}.checkout-step b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#5A4037;color:#fff;font-size:12px}.checkout-step span{font-size:17px}.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.checkout-field{display:flex;flex-direction:column;gap:6px}.checkout-field.full{grid-column:1/-1}.checkout-field label{font-size:12px;color:#8B6B5D}.checkout-field input,.checkout-field select{width:100%;padding:14px 15px;border:1px solid #DCCBBC;border-radius:16px;background:#FCFAF7;font:inherit;color:#5A4037;outline:none}.checkout-field input:focus,.checkout-field select:focus{border-color:#C99F9A}.delivery-option{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1px solid #DCCBBC;border-radius:18px;margin-top:9px;text-align:left}.delivery-option.on{border-color:#5A4037;background:#F5EFE8}.delivery-option i{width:20px;height:20px;border-radius:50%;border:1px solid #C99F9A;display:grid;place-items:center;font-style:normal}.delivery-option.on i{background:#5A4037;border-color:#5A4037;color:#fff}.checkout-items{display:flex;flex-direction:column;gap:10px}.checkout-item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #F5EFE8}.checkout-thumb{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}.checkout-thumb img{width:100%;height:100%;object-fit:contain}.checkout-total{display:flex;justify-content:space-between;padding:10px 0}.checkout-total.final{font-size:20px;border-top:1px solid #DCCBBC;margin-top:8px;padding-top:16px}.secure{display:flex;gap:10px;align-items:center;margin-top:14px;padding:12px;border-radius:16px;background:#F5EFE8;font-size:12px;color:#8B6B5D}
+.signout{position:fixed;inset:0;z-index:90;background:#5A4037;color:#FCFAF7;display:grid;place-items:center;overflow:hidden;animation:fadein .35s ease}.signout-orb{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#E8CFCC 32%,#C99F9A 58%,transparent 70%);filter:blur(1px);opacity:.8;box-shadow:0 0 120px #E8CFCC;animation:float 6s ease-in-out infinite}.signout-content{position:relative;width:min(430px,calc(100% - 40px));text-align:center}.signout-logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:38px;letter-spacing:.32em;margin-right:-.32em}.signout-content h2{font-size:40px;font-weight:300;line-height:1;margin:24px 0 10px}.signout-content p{opacity:.78;line-height:1.6;margin:0 auto 24px;max-width:330px}.signout-actions{display:grid;gap:10px}.signout-actions .btn{width:100%}
+@media (max-width:760px){.checkout-grid{grid-template-columns:1fr}.checkout-wrap{padding-bottom:130px}.product-title{font-size:36px}.checkout-card{padding:18px}.checkout-fields{grid-template-columns:1fr}.checkout-field.full{grid-column:auto}}
 .hero h1{position:relative;font-size:46px;line-height:1;font-weight:300;margin:0 0 12px}
 .hero p{position:relative;margin:0 0 22px;opacity:.85}
 .row{display:flex;gap:10px;position:relative;min-width:0}.hero .row{flex-wrap:wrap}.hero .row .btn{flex:1 1 150px;min-width:0}
@@ -299,7 +303,7 @@ function Reader({ a, onClose, add, addAll, toRoutine }) {
         {a.body.map((t, i) => <div className="step" key={i} style={i ? null : { borderTop: 0, marginTop: 14 }}><b className="serif" style={{ fontSize: 24 }}>{i + 1}</b><p style={{ margin: 0, fontSize: 18, lineHeight: 1.55 }}>{t}</p></div>)}
         <div className="h2"><h2 className="serif" style={{ fontSize: 28 }}>Shop the article</h2><small>{items.length} products</small></div>
         {items.map((p) => <div className="li" key={p.id}><span className="th" style={{ background: `linear-gradient(170deg,${p.tone[0]},${p.tone[1]})` }} />
-          <div style={{ flex: 1 }}><small style={{ color: C.cacao }}>{p.brand}</small><div>{p.name}</div><b>€{p.price}</b></div><button className="add" onClick={() => add(p)}>+</button></div>)}
+          <div style={{ flex: 1 }}><small style={{ color: C.cacao }}>{p.brand}</small><div>{p.name}</div><b>€{p.price}</b></div><button className="add" onClick={(e) => { e.stopPropagation(); add(p); }}>+</button></div>)}
         <button className="btn dark" style={{ width: "100%", marginTop: 16 }} onClick={() => addAll(items)}>Add all to bag, €{sum}</button>
         <button className="btn" style={{ width: "100%", marginTop: 10, border: `1px solid ${C.sand}` }} onClick={toRoutine}>Make it my routine</button>
       </div>
@@ -365,6 +369,12 @@ export default function LuraniaApp() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [user, setUser] = useState(null);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [checkoutForm, setCheckoutForm] = useState({ name: "", email: "", address: "", city: "", country: "Benin", phone: "" });
+  const [delivery, setDelivery] = useState("standard");
+  const [productQty, setProductQty] = useState(1);
   const [catalogue, setCatalogue] = useState(PRODUCTS);
   const [locationChoice, setLocationChoice] = useState(() => { try { return sessionStorage.getItem("lurania-location-consent") === "yes"; } catch { return false; } });
   const [visitorId] = useState(() => { try { let id = sessionStorage.getItem("lurania-visitor-id"); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("lurania-visitor-id", id); } return id; } catch { return crypto.randomUUID(); } });
@@ -428,10 +438,10 @@ export default function LuraniaApp() {
   const shown = useMemo(() => catalogue.filter((p) => (cat === "All" || p.cat === cat) && (!searchTerm.trim() || `${p.name} ${p.brand} ${p.cat}`.toLowerCase().includes(searchTerm.trim().toLowerCase()))), [cat, catalogue, searchTerm]);
 
   const Card = ({ p }) => (
-    <div className="pc tilt" {...tilt} style={{ position: "relative" }}>
+    <div className="pc tilt" {...tilt} style={{ position: "relative", cursor: "pointer" }} onClick={() => { setSelectedProduct(p); setProductQty(1); }}>
       <span className="gl" />
       <div className="pimg" style={{ background: `linear-gradient(170deg,${p.tone[0]},${p.tone[1]}55)` }}>
-        <button className="fav" aria-label="Save to favorites" onClick={() => toggleFav(p.id)} style={{ color: favs.has(p.id) ? C.nude : C.cacao }}>
+        <button className="fav" aria-label="Save to favorites" onClick={(e) => { e.stopPropagation(); toggleFav(p.id); }} style={{ color: favs.has(p.id) ? C.nude : C.cacao }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill={favs.has(p.id) ? C.nude : "none"} stroke="currentColor" strokeWidth="1.6"><path d={I.heart} /></svg>
         </button>
         {p.image_url ? <img src={p.image_url} alt={p.name} loading="lazy" style={{ width: "78%", height: "78%", objectFit: "contain", borderRadius: 14 }} /> : <Bottle shape={p.shape} tone={p.tone} />}
@@ -630,7 +640,7 @@ export default function LuraniaApp() {
           <>
             <div className="h2"><h2 className="serif">My glow</h2></div>
             <div className="prof"><span className="av" /><div style={{ flex: 1 }}><div className="serif" style={{ fontSize: 26 }}>{user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Welcome"}</div><small style={{ color: C.cacao }}>{user ? user.email : "Sign in to save your rituals"}</small></div>
-              {user ? <button className="btn dark" onClick={() => signOut().catch((e) => flash(e.message))}>Sign out</button> : <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button>}</div>
+              {user ? <button className="btn dark" onClick={() => setSignOutOpen(true)}>Sign out</button> : <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button>}</div>
             <Diary steps={diarySteps} log={log} setLog={setLog} />
             <AppCard flash={flash} />
             <div className="rc" style={{ marginTop: 14 }}>
@@ -685,9 +695,57 @@ export default function LuraniaApp() {
               <div className="step" key={i}><div style={{ flex: 1 }}>{p.name}<br /><small style={{ color: C.cacao }}>{p.brand}</small></div><span>€{p.price}</span><button onClick={() => setCart(cart.filter((_, j) => j !== i))} aria-label="Remove">✕</button></div>
             ))}
             <div className="step"><b style={{ flex: 1 }}>Subtotal</b><b>€{total}</b></div>
-            <button className="btn dark" style={{ width: "100%" }} disabled={!cart.length} onClick={() => flash("Checkout not connected yet")}>Checkout</button>
+            <button className="btn dark" style={{ width: "100%" }} disabled={!cart.length} onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}>Checkout</button>
           </div>
         </div>
+      )}
+
+      {selectedProduct && (
+        <div className="product-modal" onClick={() => setSelectedProduct(null)}>
+          <div className="product-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="product-visual" style={{ background: `linear-gradient(145deg,${selectedProduct.tone[0]},${selectedProduct.tone[1]}88)` }}>
+              <span className="gl" /><button className="product-close" onClick={() => setSelectedProduct(null)} aria-label="Close product">✕</button>
+              {selectedProduct.image_url ? <img src={selectedProduct.image_url} alt={selectedProduct.name} style={{ width: "72%", height: "82%", objectFit: "contain", position: "relative", zIndex: 1 }} /> : <Bottle shape={selectedProduct.shape} tone={selectedProduct.tone} />}
+            </div>
+            <div className="product-body">
+              <div className="product-brand">{selectedProduct.brand}</div><h1 className="serif product-title">{selectedProduct.name}</h1><div className="product-price">€{selectedProduct.price}</div>
+              <p className="product-description">{selectedProduct.description || "A carefully selected LURANIA piece, presented as part of our beauty and self-care collection."}</p>
+              <div className="chips"><span className="chip on">{selectedProduct.cat}</span>{selectedProduct.product_type === "digital" && <span className="chip">Digital</span>}<span className="chip">LURANIA selection</span></div>
+              <div className="product-actions"><div className="qty"><button onClick={() => setProductQty(Math.max(1, productQty - 1))}>−</button><span>{productQty}</span><button onClick={() => setProductQty(productQty + 1)}>+</button></div>
+                <button className="btn dark" onClick={() => { for (let i = 0; i < productQty; i++) add(selectedProduct); setSelectedProduct(null); }}>Add to bag · €{(selectedProduct.price * productQty).toFixed(2)}</button></div>
+              <button className="btn" style={{ width: "100%", marginTop: 10, border: `1px solid ${C.sand}` }} onClick={() => toggleFav(selectedProduct.id)}>{favs.has(selectedProduct.id) ? "Saved to favourites" : "Save to favourites"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {checkoutOpen && (
+        <div className="checkout">
+          <div className="checkout-wrap">
+            <div className="checkout-top"><button className="ib" onClick={() => setCheckoutOpen(false)} aria-label="Back to bag">‹</button><div className="checkout-brand">LURANIA</div><div style={{ width: 44 }} /></div>
+            <div className="checkout-grid">
+              <section><div className="checkout-card">
+                <div className="checkout-step"><b>1</b><span>Contact & delivery</span></div>
+                <div className="checkout-fields">
+                  {[["name","Full name"],["email","Email"],["phone","Phone"]].map(([k,l]) => <div className="checkout-field" key={k}><label>{l}</label><input value={checkoutForm[k]} onChange={(e) => setCheckoutForm({ ...checkoutForm, [k]: e.target.value })} /></div>)}
+                  <div className="checkout-field"><label>Country</label><select value={checkoutForm.country} onChange={(e) => setCheckoutForm({ ...checkoutForm, country: e.target.value })}><option>Benin</option><option>Togo</option><option>Côte d’Ivoire</option><option>Ghana</option><option>France</option></select></div>
+                  <div className="checkout-field full"><label>Address</label><input value={checkoutForm.address} onChange={(e) => setCheckoutForm({ ...checkoutForm, address: e.target.value })} placeholder="Street, district, building…" /></div>
+                  <div className="checkout-field"><label>City</label><input value={checkoutForm.city} onChange={(e) => setCheckoutForm({ ...checkoutForm, city: e.target.value })} /></div>
+                </div>
+                <div className="checkout-step"><b>2</b><span>Delivery</span></div>
+                <button className={`delivery-option ${delivery === "standard" ? "on" : ""}`} onClick={() => setDelivery("standard")}><i>{delivery === "standard" ? "✓" : ""}</i><span style={{ flex: 1, textAlign: "left" }}><strong>Standard delivery</strong><small style={{ display: "block", color: C.cacao }}>Delivery time and fee confirmed before payment</small></span><b>—</b></button>
+                <button className={`delivery-option ${delivery === "pickup" ? "on" : ""}`} onClick={() => setDelivery("pickup")}><i>{delivery === "pickup" ? "✓" : ""}</i><span style={{ flex: 1, textAlign: "left" }}><strong>Pickup</strong><small style={{ display: "block", color: C.cacao }}>Availability confirmed before payment</small></span><b>—</b></button>
+                <div className="checkout-step"><b>3</b><span>Payment</span></div>
+                <div className="rc" style={{ marginTop: 0 }}><b>Secure payment</b><p style={{ color: C.cacao, fontSize: 13, lineHeight: 1.5, margin: "6px 0 0" }}>Payment provider connection is not active yet. Your order is not charged from this page.</p></div>
+              </div></section>
+              <aside><div className="checkout-card"><h2 className="serif">Your order</h2><div className="checkout-items">{cart.map((p,i) => <div className="checkout-item" key={i}><div className="checkout-thumb" style={{ background: `linear-gradient(145deg,${p.tone[0]},${p.tone[1]}55)` }}>{p.image_url ? <img src={p.image_url} alt="" /> : <Bottle shape={p.shape} tone={p.tone} />}</div><div style={{ flex: 1, minWidth: 0 }}><div style={{ overflowWrap: "anywhere" }}>{p.name}</div><small style={{ color: C.cacao }}>{p.brand}</small></div><b>€{p.price}</b></div>)}</div><div className="checkout-total"><span>Subtotal</span><b>€{total.toFixed(2)}</b></div><div className="checkout-total"><span>Delivery</span><b>—</b></div><div className="checkout-total final"><span>Total</span><b>€{total.toFixed(2)}</b></div><div className="secure"><span>✦</span><span>Your details stay on this checkout screen until a real order/payment flow is connected.</span></div><button className="btn dark" style={{ width: "100%", marginTop: 14 }} onClick={() => flash("Payment isn't connected yet — no order was placed.")}>Continue to secure payment</button></div></aside>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {signOutOpen && (
+        <div className="signout"><div className="signout-orb" /><div className="signout-content"><div className="signout-logo">LURANIA</div><h2 className="serif">Leaving your glow?</h2><p>Your saved favourites and account will stay safe. You can come back whenever you want.</p><div className="signout-actions"><button className="btn" onClick={() => setSignOutOpen(false)}>Stay with me</button><button className="btn alt" onClick={async () => { try { await signOut(); setSignOutOpen(false); setTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); flash("You’re signed out"); } catch (e) { flash(e.message || "Could not sign out"); } }}>Sign out</button></div></div></div>
       )}
 
       {toast && <div className="toast">{toast}</div>}
