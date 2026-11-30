@@ -380,12 +380,12 @@ export default function LuraniaApp() {
         } catch { location = { location_consent: false }; }
       }
       if (!active) return;
-      try { await trackStorefrontPresence({ visitor_id: visitorId, current_page: window.location.pathname, ...location }); }
+      try { await trackStorefrontPresence({ visitor_id: visitorId, current_page: window.location.pathname + "#" + tab, ...location }); }
       catch (error) { console.warn("Live analytics unavailable:", error.message); }
     };
     send(); timer = window.setInterval(send, 30000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [liveConsent, locationChoice, visitorId]);
+  }, [liveConsent, locationChoice, visitorId, tab]);
   useEffect(() => {
     if (!user || !isSupabaseConfigured) { setFavs(new Set()); return; }
     let active = true;
