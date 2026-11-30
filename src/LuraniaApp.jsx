@@ -198,9 +198,11 @@ const G = {
   moon: { d: "M15 2.5A9.5 9.5 0 1021.5 15 7.5 7.5 0 0115 2.5z", g: [C.white, C.sand, C.cacao] },
   wave: { d: "M3 9c3-4 6 3 9-1s6 3 9-1v5c-3 4-6-3-9 1s-6-3-9 1zM3 17c3-4 6 3 9-1s6 3 9-1v4H3z", g: [C.rose, C.nude, C.choc] },
   box: { d: "M12 2l9 4.5v11L12 22l-9-4.5v-11zM12 11.5L3.8 7.2M12 11.5l8.2-4.3M12 11.5V21", g: [C.sand, C.cacao, C.choc] },
+  arrow: { d: "M5 12h14M13 6l6 6-6 6", g: [C.rose, C.nude, C.choc] },
 };
 function Ico3D({ k, s = 26 }) {
-  const { d, g } = G[k];
+  const icon = G[k] || G.spark;
+  const { d, g } = icon;
   return (
     <svg width={s} height={s} viewBox="0 0 24 24" style={{ filter: `drop-shadow(0 3px 3px rgba(90,64,55,.35))`, overflow: "visible" }} aria-hidden="true">
       <defs>
