@@ -353,7 +353,6 @@ export default function LuraniaApp() {
   const [mini, setMini] = useState(false);
   const [user, setUser] = useState(null);
   const [catalogue, setCatalogue] = useState(PRODUCTS);
-  const [liveConsent, setLiveConsent] = useState(() => { try { return sessionStorage.getItem("lurania-live-consent") || ""; } catch { return ""; } });
   const [locationChoice, setLocationChoice] = useState(() => { try { return sessionStorage.getItem("lurania-location-consent") === "yes"; } catch { return false; } });
   const [visitorId] = useState(() => { try { let id = sessionStorage.getItem("lurania-visitor-id"); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("lurania-visitor-id", id); } return id; } catch { return crypto.randomUUID(); } });
 
@@ -368,7 +367,7 @@ export default function LuraniaApp() {
   }, []);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || liveConsent !== "yes") return;
+    if (!isSupabaseConfigured) return;
     let active = true, timer;
     const send = async () => {
       let location = { location_consent: false };
@@ -385,7 +384,7 @@ export default function LuraniaApp() {
     };
     send(); timer = window.setInterval(send, 30000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [liveConsent, locationChoice, visitorId, tab]);
+  }, [locationChoice, visitorId, tab]);
   useEffect(() => {
     if (!user || !isSupabaseConfigured) { setFavs(new Set()); return; }
     let active = true;
@@ -585,6 +584,30 @@ export default function LuraniaApp() {
               {user ? <button className="btn dark" onClick={() => signOut().catch((e) => flash(e.message))}>Sign out</button> : <button className="btn dark" onClick={() => setAuthOpen(true)}>Sign in</button>}</div>
             <Diary steps={diarySteps} log={log} setLog={setLog} />
             <AppCard flash={flash} />
+            <div className="rc" style={{ marginTop: 14 }}>
+              <b className="serif" style={{ fontSize: 23 }}>Live store activity</b>
+              <p style={{ color: C.cacao, fontSize: 13, lineHeight: 1.5, margin: "6px 0 12px" }}>
+                LURANIA counts active store sessions to power its live view. Approximate location is off by default and is only shared if you enable it here.
+              </p>
+              <button className="btn" style={{ width: "100%", border: "1px solid " + C.sand }} onClick={() => {
+                if (locationChoice) {
+                  try { sessionStorage.removeItem("lurania-location-consent"); } catch {}
+                  setLocationChoice(false);
+                  flash("Approximate location sharing turned off");
+                  return;
+                }
+                if (!navigator.geolocation) { flash("Location is not available on this device"); return; }
+                navigator.geolocation.getCurrentPosition(
+                  () => {
+                    try { sessionStorage.setItem("lurania-location-consent", "yes"); } catch {}
+                    setLocationChoice(true);
+                    flash("Approximate location sharing enabled");
+                  },
+                  () => flash("Location permission was not granted"),
+                  { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+                );
+              }}>{locationChoice ? "Stop sharing approximate location" : "Share approximate location (optional)"}</button>
+            </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginTop: 14 }}>
               <div className="stat"><Tile k="heart" bg={C.rose} s={26} /><div className="n serif"><Ticker n={favs.size} /></div><small>Favorites</small></div>
               <div className="stat"><Tile k="bag" bg={C.sand} s={26} /><div className="n serif"><Ticker n={cart.length} /></div><small>In my bag</small></div>
@@ -618,15 +641,6 @@ export default function LuraniaApp() {
         </div>
       )}
 
-      {!liveConsent && <div role="dialog" aria-label="Live analytics privacy choice" style={{ position:"fixed", zIndex:70, left:14, right:14, bottom:92, maxWidth:520, margin:"auto", padding:18, borderRadius:24, background:C.white, boxShadow:"0 12px 40px #5a403733", border:"1px solid "+C.sand }}>
-        <b className="serif" style={{fontSize:22}}>Help us improve LURANIA</b>
-        <p style={{fontSize:13,lineHeight:1.5,color:C.cacao,margin:"6px 0 12px"}}>We can count anonymous active visits. We do not save your IP in LURANIA analytics. Approximate location is optional and only shared with your permission.</p>
-        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button className="btn dark" style={{flex:1}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","yes");setLiveConsent("yes");}}>Accept anonymous count</button>
-          <button className="btn" style={{border:"1px solid "+C.sand}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","no");setLiveConsent("no");}}>Decline</button>
-        </div>
-        <button style={{fontSize:12,color:C.cacao,marginTop:10,textDecoration:"underline"}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","yes");sessionStorage.setItem("lurania-location-consent","yes");setLocationChoice(true);setLiveConsent("yes");}}>Also share my approximate location (optional)</button>
-      </div>}
       {toast && <div className="toast">{toast}</div>}
       {art && <Reader a={art} onClose={() => setArt(null)} add={add} addAll={(it) => { setCart((c) => [...c, ...it]); flash("Article products added to your bag"); }} toRoutine={() => { setArt(null); setAns([]); setTab("routine"); }} />}
       {authOpen && <Auth onClose={() => setAuthOpen(false)} />}
