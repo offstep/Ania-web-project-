@@ -35,22 +35,24 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const [products, orders, pending, customers, paid, recent] = await Promise.all([
+  const [products, orders, pending, customers, revenue, recent] = await Promise.all([
     db.from("products").select("id", { count: "exact", head: true }).eq("is_active", true),
     db.from("orders").select("id", { count: "exact", head: true }),
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "pending"),
     db.from("profiles").select("id", { count: "exact", head: true }),
-    db.from("orders").select("total_cents,currency").in("status", ["paid", "processing", "shipped", "delivered"]).limit(5000),
+    db.rpc("lurania_admin_revenue_totals"),
     db.from("orders").select("id, order_number, status, currency, total_cents, created_at").order("created_at", { ascending: false }).limit(8),
   ]);
 
-  const errors = [products.error, orders.error, pending.error, customers.error, paid.error, recent.error].filter(Boolean);
+  const errors = [products.error, orders.error, pending.error, customers.error, revenue.error, recent.error].filter(Boolean);
   if (errors.length) return json(500, { error: "Could not load dashboard data" });
 
-  const revenueByCurrency = (paid.data ?? []).reduce((acc: Record<string, number>, row: { currency: string; total_cents: number }) => {
-    acc[row.currency] = (acc[row.currency] ?? 0) + row.total_cents;
-    return acc;
-  }, {});
+  const revenueByCurrency = Object.fromEntries(
+    (revenue.data ?? []).map((row: { currency: string; revenue_cents: number; paid_orders: number }) => [
+      row.currency,
+      { revenue_cents: Number(row.revenue_cents), paid_orders: Number(row.paid_orders) },
+    ]),
+  );
 
   return json(200, {
     generated_at: new Date().toISOString(),
@@ -59,7 +61,7 @@ Deno.serve(async (req: Request) => {
       total_orders: orders.count ?? 0,
       pending_orders: pending.count ?? 0,
       customers: customers.count ?? 0,
-      revenue_by_currency_cents: revenueByCurrency,
+      revenue_by_currency: revenueByCurrency,
     },
     recent_orders: recent.data ?? [],
   });
