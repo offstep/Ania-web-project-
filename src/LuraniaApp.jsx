@@ -152,6 +152,25 @@ const css = `
 @keyframes beam{to{--a:360deg}}
 @media (prefers-reduced-motion:reduce){.w,.spk,.shim::after,.mq div,.beam{animation:none}}
 .stat{background:${C.cream};border-radius:26px;padding:20px}.stat .n{font-size:40px;font-weight:300}
+
+/* LURANIA editorial homepage refresh */
+.home-redesign{padding:0 0 30px;overflow:hidden}
+.home-redesign .section-kicker,.home-redesign .eyebrow{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:${C.cacao};font-weight:500}
+.home-hero-v2{position:relative;min-height:590px;margin:10px 0 68px;padding:62px 34px 46px;border-radius:34px;background:linear-gradient(135deg,#f1e5dc 0%,#e9d6d0 48%,#d9b9b0 100%);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:12px;isolation:isolate;overflow:hidden}
+.home-hero-v2:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 45%,rgba(255,255,255,.52),transparent 35%),linear-gradient(120deg,transparent 50%,rgba(255,255,255,.15));z-index:-1}
+.home-hero-copy{position:relative;z-index:2;max-width:470px}.home-hero-copy h1{font-size:clamp(64px,10vw,112px);font-weight:300;line-height:.82;letter-spacing:-.045em;margin:28px 0 24px}.home-hero-copy h1 em,.home-section-heading h2 em,.ritual-panel-copy h2 em,.home-newsletter-wrap h2 em{font-weight:300;color:${C.cacao}}
+.home-hero-copy>p{font-size:14px;line-height:1.8;max-width:350px;color:${C.choc};opacity:.82}.home-hero-actions{align-items:center;gap:22px;margin-top:28px}.home-hero-actions .btn{display:flex;align-items:center;gap:12px}.text-link{font-size:11px;letter-spacing:.04em;color:${C.choc};border-bottom:1px solid ${C.cacao}!important;padding:8px 0!important}.text-link span{margin-left:10px}.home-proof{display:flex;align-items:center;gap:10px;margin-top:52px;color:${C.cacao}}.home-proof>span{font-size:22px}.home-proof small{font-size:9px;letter-spacing:.07em}
+.home-hero-art{position:relative;height:430px;max-width:440px;width:100%;justify-self:center;display:grid;place-items:center;transform-style:preserve-3d}.hero-art-glow{position:absolute;width:76%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(201,159,154,.2) 58%,transparent 70%);filter:blur(8px);animation:homePulse 6s ease-in-out infinite}.hero-art-disc{width:58%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#fffaf4,#e3c6bd 48%,#b9877f 100%);box-shadow:inset -18px -20px 38px rgba(90,64,55,.16),0 35px 65px rgba(90,64,55,.2);transform:translateZ(45px);animation:homeFloat 7s ease-in-out infinite}.hero-art-disc span{font-size:150px;line-height:1;color:rgba(90,64,55,.65);font-style:italic}.hero-art-orbit{position:absolute;width:83%;height:34%;border:1px solid rgba(255,255,255,.8);border-radius:50%;transform:rotate(-28deg) translateZ(60px)}.orbit-two{width:95%;height:45%;transform:rotate(54deg);border-color:rgba(139,107,93,.3)}.hero-art-caption{position:absolute;bottom:22px;right:2%;display:flex;flex-direction:column;text-align:right;gap:3px}.hero-art-caption small{font-size:8px;letter-spacing:.2em}.hero-art-caption strong{font-size:32px;font-weight:400}.hero-star{position:absolute;font-style:normal;color:#fff;font-size:24px;animation:homeTwinkle 3s ease-in-out infinite}.star-a{top:16%;right:20%}.star-b{top:37%;left:4%;animation-delay:1s}.star-c{bottom:22%;right:13%;animation-delay:1.7s}.home-scroll-note{position:absolute;bottom:20px;left:36px;font-size:8px;letter-spacing:.2em;display:flex;align-items:center;gap:10px}.home-scroll-note span{height:1px;width:28px;background:${C.cacao}}
+.home-category-section,.home-edit-section,.home-world-section{padding:0 22px;margin:0 auto 76px;max-width:1120px}.home-section-heading{margin:14px 0 28px}.home-section-heading h2{font-size:clamp(38px,6vw,62px);font-weight:300;line-height:1;margin:10px 0}.home-section-heading>p{font-size:12px;line-height:1.7;color:${C.cacao};max-width:420px}.home-category-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.home-category{position:relative;min-height:190px;border-radius:22px;padding:18px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:transform .35s,box-shadow .35s}.home-category:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(90,64,55,.12)}.home-cat-skin{background:#ead6d1}.home-cat-hair{background:#e5d8c8}.home-cat-body{background:#e9e6dc}.home-cat-digital{background:#e3d2d1}.home-cat-number{font-size:9px;letter-spacing:.16em;opacity:.6}.home-cat-icon{position:absolute;right:14px;top:30px;transform:scale(1.25);filter:drop-shadow(0 8px 12px rgba(90,64,55,.12))}.home-cat-text{display:flex;flex-direction:column;gap:3px}.home-cat-text strong{font-size:25px;font-weight:400}.home-cat-text small{font-size:10px;opacity:.7}.home-cat-arrow{position:absolute;right:18px;bottom:20px;font-size:17px}
+.home-section-heading.inline{display:flex;justify-content:space-between;align-items:end;gap:18px}.home-section-heading.inline .text-link{white-space:nowrap;margin-bottom:30px}.home-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-ritual-panel{max-width:1080px;margin:0 auto 82px;padding:36px 54px;min-height:390px;border-radius:32px;background:#e9ddd2;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:36px;overflow:hidden}.ritual-panel-art{height:300px;position:relative;display:grid;place-items:center;transform-style:preserve-3d}.ritual-ring{position:absolute;width:78%;height:45%;border:1px solid rgba(139,107,93,.35);border-radius:50%;transform:rotate(-35deg)}.ring-b{width:88%;height:60%;transform:rotate(52deg);border-color:rgba(255,255,255,.9)}.ritual-stone{width:170px;height:170px;border-radius:44% 56% 63% 37% / 43% 42% 58% 57%;display:grid;place-items:center;background:radial-gradient(circle at 30% 24%,#fff,#d7b8ac 55%,#aa7d72);box-shadow:inset -15px -18px 25px rgba(90,64,55,.18),0 30px 45px rgba(90,64,55,.18);animation:homeFloat 8s ease-in-out infinite;transform:translateZ(50px)}.ritual-stone span{font-size:90px;color:rgba(90,64,55,.55);font-style:italic}.ritual-float{position:absolute;top:10%;right:20%;font-size:34px;color:#fff}.ritual-panel-copy h2{font-size:clamp(44px,6vw,66px);line-height:.92;font-weight:300;margin:18px 0}.ritual-panel-copy p{font-size:12px;line-height:1.8;max-width:390px;color:${C.cacao};margin-bottom:24px}
+.home-world-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:14px}.world-card{position:relative;text-align:left;min-height:360px;border-radius:24px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transform-style:preserve-3d}.world-story{background:#d8c0b6}.world-digital{background:#e7d9ce}.world-glow{background:#d8d2c8}.world-card-tag{font-size:8px;letter-spacing:.2em;z-index:1}.world-card-art{flex:1;position:relative;display:grid;place-items:center;min-height:210px}.story-art{background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.55),transparent 65%)}.story-art i{position:absolute;top:12%;right:16%;font-size:35px;color:#fff}.story-art b{font-size:44px;line-height:.9;text-align:center;font-weight:300}.digital-sheet{width:140px;height:185px;background:#fbf8f2;box-shadow:16px 20px 30px rgba(90,64,55,.18);padding:18px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-7deg) translateZ(35px)}.digital-sheet small{font-size:7px;letter-spacing:.2em}.digital-sheet b{font-size:28px;line-height:.9;font-weight:400}.digital-sheet i{font-size:20px;text-align:right}.glow-orb{width:155px;height:155px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#dfc6b8 55%,#aa8276);box-shadow:inset -14px -16px 25px rgba(90,64,55,.16),0 25px 35px rgba(90,64,55,.15);font:italic 85px 'Cormorant Garamond';color:rgba(90,64,55,.55);animation:homeFloat 7s ease-in-out infinite}.glow-art>i{position:absolute;right:16%;top:18%;font-size:30px;color:#fff}.world-card-bottom{display:flex;flex-direction:column;gap:7px;z-index:1}.world-card-bottom strong{font-size:24px;font-weight:400}.world-card-bottom small{font-size:9px;letter-spacing:.08em}
+.home-quote{position:relative;margin:0 22px 76px;padding:70px 20px;text-align:center;border-radius:30px;background:linear-gradient(130deg,#eee4db,#e5d0ca);overflow:hidden}.quote-mark{font-size:100px;line-height:.6;color:${C.nude};display:block}.home-quote p{font-size:clamp(28px,5vw,46px);line-height:1.15;font-weight:300;margin:16px auto 20px;position:relative;z-index:1}.home-quote p em{color:${C.cacao}}.home-quote small{font-size:8px;letter-spacing:.22em}.quote-orbit{position:absolute;width:320px;height:100px;border:1px solid rgba(139,107,93,.18);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg)}
+.home-newsletter-wrap{max-width:720px;margin:0 auto 50px;padding:55px 30px;text-align:center;background:#f4eee8;border-radius:30px}.home-newsletter-wrap h2{font-size:58px;line-height:.9;font-weight:300;margin:16px 0}.home-newsletter-wrap>p{font-size:12px;line-height:1.7;color:${C.cacao};max-width:380px;margin:0 auto 20px}
+@keyframes homeFloat{0%,100%{transform:translateY(0) translateZ(35px) rotate(-4deg)}50%{transform:translateY(-14px) translateZ(55px) rotate(3deg)}}@keyframes homePulse{0%,100%{transform:scale(.92);opacity:.65}50%{transform:scale(1.08);opacity:1}}@keyframes homeTwinkle{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(20deg)}}
+@media(min-width:900px){.home-redesign{padding:0 24px}.home-hero-v2{max-width:1120px;margin:16px auto 86px;padding:70px 70px}.home-category-section,.home-edit-section,.home-world-section{padding:0 8px}.home-quote{max-width:1080px;margin-left:auto;margin-right:auto}}
+@media(max-width:700px){.home-hero-v2{min-height:0;margin:8px 0 54px;padding:42px 24px 48px;grid-template-columns:1fr;gap:0;border-radius:28px}.home-hero-copy h1{font-size:76px;margin:22px 0 18px}.home-hero-copy>p{font-size:12px;max-width:290px}.home-proof{margin-top:30px}.home-hero-art{height:290px;margin-top:8px;max-width:340px}.hero-art-disc{width:54%}.hero-art-disc span{font-size:105px}.hero-art-caption strong{font-size:26px}.home-scroll-note{left:24px;bottom:17px}.home-category-section,.home-edit-section,.home-world-section{padding:0 4px;margin-bottom:58px}.home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.home-category{min-height:158px;padding:14px;border-radius:18px}.home-cat-text strong{font-size:22px}.home-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-section-heading.inline{align-items:start}.home-section-heading.inline .text-link{font-size:9px;margin-top:12px}.home-ritual-panel{margin:0 2px 60px;padding:26px 22px;grid-template-columns:1fr;gap:12px}.ritual-panel-art{height:220px;order:2}.ritual-panel-copy h2{font-size:52px}.home-world-grid{grid-template-columns:1fr 1fr;gap:10px}.world-card{min-height:300px;padding:14px;border-radius:19px}.world-story{grid-column:span 2;min-height:330px}.world-card-bottom strong{font-size:21px}.digital-sheet{width:120px;height:160px}.digital-sheet b{font-size:24px}.glow-orb{width:125px;height:125px}.home-quote{margin:0 2px 58px;padding:55px 16px}.home-newsletter-wrap{padding:42px 18px;margin:0 2px 35px}.home-newsletter-wrap h2{font-size:48px}}
+@media(prefers-reduced-motion:reduce){.hero-art-glow,.hero-art-disc,.hero-star,.ritual-stone,.glow-orb{animation:none}}
 `;
 
 const Ico = ({ d, s = 22 }) => (
@@ -576,35 +595,66 @@ export default function LuraniaApp() {
 
       <main className="pad">
         {tab === "home" && (
-          <>
-            <section className="hero reveal">
-              <div className="glow" /><div className="moon" />
-              {[[18, 22], [72, 14], [84, 40], [12, 52], [60, 30], [35, 12], [90, 62]].map(([l, t], i) => <i key={i} className="spk" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.4}s` }} />)}
-              <h1 className="serif">{["Your skin.", "Your ritual.", "Your glow."].map((w, i) => <span key={i} className="w" style={{ animationDelay: `${0.3 + i * 0.25}s` }}>{w}<br /></span>)}</h1>
-              <p>Discover beauty, create your rituals and embrace your glow.</p>
-              <div className="row"><button className="btn shim" onClick={() => setTab("discover")}>Explore LURANIA</button><button className="btn alt" onClick={() => setTab("routine")}>Create my routine</button></div>
+          <div className="home-redesign">
+            <section className="home-hero-v2 reveal">
+              <div className="home-hero-copy">
+                <span className="eyebrow">THE ART OF EVERYDAY GLOW</span>
+                <h1 className="serif">Beauty is a<br/><em>feeling.</em></h1>
+                <p>A considered space for beauty, rituals and the little things that make you feel like you.</p>
+                <div className="row home-hero-actions">
+                  <button className="btn shim" onClick={() => setTab("shop")}>Explore the shop <Ico3D k="arrow" s={16}/></button>
+                  <button className="text-link" onClick={() => setTab("routine")}>Build your ritual <span>↗</span></button>
+                </div>
+                <div className="home-proof"><span>✳</span><small>Curated beauty · Personal rituals · Digital essentials</small></div>
+              </div>
+              <div className="home-hero-art tilt" {...tilt}>
+                <div className="hero-art-glow" />
+                <div className="hero-art-orbit orbit-one" /><div className="hero-art-orbit orbit-two" />
+                <div className="hero-art-disc"><span className="serif">L</span></div>
+                <div className="hero-art-caption"><small>YOUR SPACE TO</small><strong className="serif">Bloom softly.</strong></div>
+                <i className="hero-star star-a">✳</i><i className="hero-star star-b">✧</i><i className="hero-star star-c">✦</i>
+              </div>
+              <div className="home-scroll-note"><span/> SCROLL TO EXPLORE</div>
             </section>
-            <div className="cats reveal" data-delay="1">{[["drop", "Skincare", C.rose], ["wave", "Haircare", C.sand], ["leaf", "Bodycare", C.cream], ["moon", "Self-care", C.rose]].map(([k, l, b]) => (
-              <button key={l} onClick={() => { setCat(l === "Self-care" ? "All" : l); setTab("shop"); }}><Tile k={k} bg={b} />{l}</button>))}</div>
-            <div className="mq" aria-label="LURANIA promises"><div>{[...PROMISES, ...PROMISES].map(([k, t], i) => <span key={i}><Ico3D k={k} s={22} />{t}</span>)}</div></div>
-            <div className="h2 reveal"><h2 className="serif">Chosen for you</h2><button onClick={() => setTab("shop")}><small>See all</small></button></div>
-            <div className="scroll reveal" data-delay="1">{catalogue.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
-            <div className="h2 reveal"><h2 className="serif">Fresh from the magazine</h2></div>
-            <div className="reveal"><Articles /></div>
-            <div className="h2 reveal"><h2 className="serif">Build your ritual</h2></div>
-            <div className="reveal"><Routine /></div>
-            <div className="h2 reveal"><h2 className="serif">The LURANIA world</h2><small>Designed to feel alive</small></div>
-            <div className="bento reveal">
-              <article className="bento-card tall tilt float-card" {...tilt}><span className="gl" /><Tile k="spark" bg={C.rose} s={28} /><h3 className="serif">A beauty space, not just a shop.</h3><p>Explore rituals, stories and carefully presented products through a softer, more immersive interface.</p><div className="bento-orbit" /></article>
-              <article className="bento-card tilt reveal" {...tilt} data-delay="1"><span className="gl" /><Tile k="drop" bg={C.rose} s={24} /><h3 className="serif">Rituals</h3><p>Build a routine around what actually fits you.</p><div className="bento-art float-card" /></article>
-              <article className="bento-card tilt reveal" {...tilt} data-delay="2"><span className="gl" /><Tile k="book" bg={C.sand} s={24} /><h3 className="serif">Digital</h3><p>Planners and guides that live alongside your glow.</p><div className="bento-art float-card delay" style={{ background: `linear-gradient(145deg,${C.sand},${C.cacao})` }} /></article>
-            </div>
-            <div className="h2 reveal"><h2 className="serif">A little depth</h2></div>
-            <div className="depth-stack reveal" data-delay="1"><div className="layer" /><div className="layer" /><div className="layer"><div className="depth-orb" /><div><small>YOUR GLOW, YOUR WAY</small><h3 className="serif">One space for your products, rituals and inspiration.</h3></div></div></div>
-            <div className="h2 reveal"><h2 className="serif">Digital corner</h2></div>
-            <div className="scroll">{catalogue.filter((p) => p.cat === "Digital").map((p) => <Card key={p.id} p={p} />)}</div>
-            <Newsletter />
-          </>
+
+            <section className="home-category-section reveal">
+              <div className="section-kicker">A WORLD OF LITTLE RITUALS</div>
+              <div className="home-section-heading"><h2 className="serif">Find your <em>feeling.</em></h2><p>Explore the categories that make your everyday feel a little more special.</p></div>
+              <div className="home-category-grid">
+                {[
+                  {name:"Skincare",sub:"Care for your skin",icon:"drop",bg:"skin"},
+                  {name:"Haircare",sub:"Love every texture",icon:"wave",bg:"hair"},
+                  {name:"Bodycare",sub:"Slow down & soften",icon:"leaf",bg:"body"},
+                  {name:"Digital",sub:"Plan your next chapter",icon:"book",bg:"digital"}
+                ].map((item,i)=><button className={"home-category home-cat-"+item.bg} key={item.name} onClick={()=>{setCat(item.name);setTab("shop");}}>
+                  <span className="home-cat-number">0{i+1}</span><span className="home-cat-icon"><Tile k={item.icon} bg={C.white} s={25}/></span>
+                  <span className="home-cat-text"><strong className="serif">{item.name}</strong><small>{item.sub}</small></span><span className="home-cat-arrow">↗</span>
+                </button>)}
+              </div>
+            </section>
+
+            <section className="home-edit-section reveal">
+              <div className="home-section-heading inline"><div><div className="section-kicker">THE LURANIA EDIT</div><h2 className="serif">A few <em>favourites.</em></h2></div><button className="text-link" onClick={()=>setTab("shop")}>View all products <span>↗</span></button></div>
+              <div className="home-product-grid">{catalogue.slice(0,4).map(p=><Card key={p.id} p={p}/>)}</div>
+            </section>
+
+            <section className="home-ritual-panel reveal">
+              <div className="ritual-panel-art tilt" {...tilt}><div className="ritual-ring ring-a"/><div className="ritual-ring ring-b"/><div className="ritual-stone"><span className="serif">R</span></div><span className="ritual-float">✧</span></div>
+              <div className="ritual-panel-copy"><div className="section-kicker">MAKE SPACE FOR YOU</div><h2 className="serif">Your routine.<br/><em>Your rhythm.</em></h2><p>Build a routine that feels personal. Keep your rituals close, track your little wins and make room for yourself.</p><button className="btn shim" onClick={()=>setTab("routine")}>Create my routine <span>↗</span></button></div>
+            </section>
+
+            <section className="home-world-section reveal">
+              <div className="home-section-heading"><div className="section-kicker">MORE THAN A STORE</div><h2 className="serif">A softer kind of <em>everyday.</em></h2><p>Discover thoughtful reads, digital tools and inspiration for your own version of a glow-up.</p></div>
+              <div className="home-world-grid">
+                <button className="world-card world-story tilt" {...tilt} onClick={()=>setTab("discover")}><span className="world-card-tag">THE JOURNAL</span><span className="world-card-art story-art"><i>✳</i><b className="serif">The little<br/>things matter.</b></span><span className="world-card-bottom"><strong className="serif">Stories to come back to.</strong><small>Explore the journal ↗</small></span></button>
+                <button className="world-card world-digital tilt" {...tilt} onClick={()=>{setCat("Digital");setTab("shop");}}><span className="world-card-tag">DIGITAL CORNER</span><span className="world-card-art digital-art"><span className="digital-sheet"><small>LURANIA</small><b className="serif">Plan it.<br/>Feel it.<br/>Live it.</b><i>✧</i></span></span><span className="world-card-bottom"><strong className="serif">Make your next chapter yours.</strong><small>Discover digital essentials ↗</small></span></button>
+                <button className="world-card world-glow tilt" {...tilt} onClick={()=>setTab("glow")}><span className="world-card-tag">MY GLOW</span><span className="world-card-art glow-art"><span className="glow-orb">L</span><i>✦</i></span><span className="world-card-bottom"><strong className="serif">Your personal space.</strong><small>Save your favourites ↗</small></span></button>
+              </div>
+            </section>
+
+            <section className="home-quote reveal"><span className="quote-mark serif">“</span><p className="serif">You don't have to become someone else.<br/><em>You get to become more you.</em></p><small>THE LURANIA NOTE</small><div className="quote-orbit"/></section>
+            <section className="home-newsletter-wrap reveal"><div className="section-kicker">A NOTE FROM LURANIA</div><h2 className="serif">A little glow<br/><em>in your inbox.</em></h2><p>Fresh inspiration, thoughtful edits and little reminders to make time for you.</p><Newsletter/></section>
+          </div>
         )}
         {tab === "discover" && (
           <>
