@@ -626,7 +626,7 @@ export default function LuraniaApp() {
         )}
         {tab === "routine" && (<><div className="h2"><h2 className="serif">My routine</h2></div><Routine /><Diary steps={diarySteps} log={log} setLog={setLog} /></>)}
         {tab === "shop" && (
-          <>
+          <div>
             <div className="h2"><h2 className="serif">Shop</h2></div>
             <div className="banner"><div className="glow" style={{ opacity: 0.45 }} />
               <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}><Tile k="box" bg={C.rose} />
@@ -634,7 +634,7 @@ export default function LuraniaApp() {
             <div className="chips">{["All", "Skincare", "Haircare", "Bodycare", "Digital"].map((c) => <button key={c} className={`chip ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>{c}</button>)}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 14, marginTop: 18 }} className="reveal">{shown.map((p) => <Card key={p.id} p={p} />)}</div>
             {searchTerm.trim() && !shown.length && <div className="rc reveal"><p style={{ margin: 0 }}>No products found for “{searchTerm}”.</p><button className="btn dark" style={{ marginTop: 12 }} onClick={() => setSearchTerm("")}>Clear search</button></div>
-          </>
+          </div>
         )}
         {tab === "glow" && (
           <>
