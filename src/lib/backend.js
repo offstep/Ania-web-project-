@@ -110,3 +110,19 @@ export async function loadUserFavorites() {
   if (error) throw error;
   return (data ?? []).map((row) => row.product_id);
 }
+
+
+export async function trackStorefrontPresence(payload) {
+  const client = requireSupabase();
+  const { error } = await client.rpc("track_storefront_presence", {
+    p_visitor_id: payload.visitor_id,
+    p_current_page: payload.current_page || "/",
+    p_location_consent: Boolean(payload.location_consent),
+    p_city: payload.city || null,
+    p_country: payload.country || null,
+    p_country_code: payload.country_code || null,
+    p_latitude: payload.latitude ?? null,
+    p_longitude: payload.longitude ?? null,
+  });
+  if (error) throw error;
+}
