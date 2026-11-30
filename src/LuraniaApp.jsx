@@ -28,7 +28,7 @@ const DETAILS = { Skincare: ["Dry", "Oily", "Combination", "Sensitive"], Haircar
 
 const css = `
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Jost:wght@300;400;500&display=swap');
-.lu{min-height:100vh;background:${C.white};color:${C.choc};font-family:Jost,system-ui,sans-serif;font-weight:300;padding-bottom:120px}
+.lu{min-height:100vh;width:100%;max-width:100%;overflow-x:clip;background:${C.white};color:${C.choc};font-family:Jost,system-ui,sans-serif;font-weight:300;padding-bottom:150px}
 .lu *{box-sizing:border-box}.lu button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .serif{font-family:'Cormorant Garamond',Georgia,serif}
 .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:rgba(252,250,247,.82);backdrop-filter:blur(18px);border-bottom:1px solid ${C.cream}}
@@ -43,7 +43,7 @@ const css = `
 @media (prefers-reduced-motion:reduce){.glow{animation:none}}
 .hero h1{position:relative;font-size:46px;line-height:1;font-weight:300;margin:0 0 12px}
 .hero p{position:relative;margin:0 0 22px;opacity:.85}
-.row{display:flex;gap:10px;position:relative}
+.row{display:flex;gap:10px;position:relative;min-width:0}.hero .row{flex-wrap:wrap}.hero .row .btn{flex:1 1 150px;min-width:0}
 .btn{padding:15px 22px;border-radius:999px;background:${C.white};color:${C.choc};font-weight:500;font-size:15px}
 .btn.alt{background:rgba(252,250,247,.14);color:${C.white};border:1px solid rgba(252,250,247,.35)}
 .btn.dark{background:${C.choc};color:${C.white}}
@@ -51,14 +51,14 @@ const css = `
 .h2 h2{font-size:32px;font-weight:300;margin:0}.h2 small{color:${C.cacao}}
 .scroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 18px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.pc{flex:0 0 200px;scroll-snap-align:start;background:#fff;border-radius:26px;padding:10px;box-shadow:0 14px 34px -18px rgba(90,64,55,.35)}
-.pimg{height:200px;border-radius:20px;display:grid;place-items:end center;padding-bottom:22px;position:relative}
+.pc{flex:0 0 200px;min-width:0;scroll-snap-align:start;background:#fff;border-radius:26px;padding:10px;box-shadow:0 14px 34px -18px rgba(90,64,55,.35);overflow:hidden}
+.pimg{height:200px;min-height:0;border-radius:20px;display:grid;place-items:end center;padding-bottom:22px;position:relative;overflow:hidden}.pimg img{display:block;max-width:78%;max-height:78%;width:auto!important;height:auto!important;object-fit:contain}
 .fav{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;background:rgba(252,250,247,.9);display:grid;place-items:center;transition:transform .2s}
 .fav:active{transform:scale(.85)}
-.pc .b{padding:12px 6px 4px}.brand{font-size:13px;color:${C.cacao}}.pname{font-weight:400;margin:2px 0 8px;line-height:1.3}
+.pc .b{padding:12px 6px 4px;min-width:0}.brand{font-size:13px;color:${C.cacao}}.pname{font-weight:400;margin:2px 0 8px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
 .pfoot{display:flex;justify-content:space-between;align-items:center}.price{font-weight:500;font-size:17px}
 .add{width:38px;height:38px;border-radius:14px;background:${C.choc};color:${C.white};font-size:20px}
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding-bottom:2px}
 .chip{padding:10px 16px;border-radius:999px;background:${C.cream};white-space:nowrap;font-size:14px}.chip.on{background:${C.choc};color:${C.white}}
 .ac{flex:0 0 260px;scroll-snap-align:start;height:320px;border-radius:28px;padding:22px;color:${C.white};display:flex;flex-direction:column;justify-content:flex-end}
 .ac h3{font-size:26px;font-weight:300;line-height:1.1;margin:6px 0 0}
@@ -67,7 +67,7 @@ const css = `
 .opt:hover{background:${C.rose}}
 .bar{height:4px;border-radius:2px;background:${C.sand};margin:14px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:${C.choc};transition:width .4s}
 .step{display:flex;gap:14px;padding:16px 0;border-top:1px solid ${C.sand}}.step b{font-weight:500}
-.nav{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 28px);max-width:520px;z-index:40;display:flex;justify-content:space-between;padding:8px;border-radius:32px;background:rgba(245,239,232,.86);backdrop-filter:blur(20px);box-shadow:0 18px 40px -16px rgba(90,64,55,.45);border:1px solid rgba(255,255,255,.6)}
+.nav{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 28px);max-width:520px;z-index:40;display:flex;justify-content:space-between;padding:8px;border-radius:32px;background:rgba(245,239,232,.92);backdrop-filter:blur(20px);box-shadow:0 18px 40px -16px rgba(90,64,55,.45);border:1px solid rgba(255,255,255,.6)}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:24px;font-size:11px;color:${C.cacao};transition:all .25s}
 .tab.on{background:#fff;color:${C.choc};font-weight:500;box-shadow:0 8px 18px -10px rgba(90,64,55,.5)}
 .tab svg{transition:transform .3s}.tab.on svg{transform:translateY(-2px) scale(1.12)}
