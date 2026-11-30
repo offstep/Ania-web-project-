@@ -126,6 +126,17 @@ const css = `
 .shim{position:relative;overflow:hidden}.shim::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(232,207,204,.7) 50%,transparent 65%);transform:translateX(-100%);animation:sh 3.2s ease-in-out infinite}
 @keyframes sh{60%,100%{transform:translateX(100%)}}
 .mq{overflow:hidden;margin:34px -18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.menu-trigger{position:relative}.menu-trigger:after{content:"";position:absolute;inset:5px;border:1px solid rgba(90,64,55,.08);border-radius:14px;pointer-events:none}
+.menu-lines{width:20px;height:14px;display:flex;flex-direction:column;justify-content:space-between}.menu-lines i{display:block;height:1.5px;border-radius:2px;background:#5A4037;transition:transform .3s,opacity .2s}.menu-trigger.open .menu-lines i:first-child{transform:translateY(6px) rotate(45deg)}.menu-trigger.open .menu-lines i:nth-child(2){opacity:0}.menu-trigger.open .menu-lines i:last-child{transform:translateY(-6px) rotate(-45deg)}
+.menu-backdrop{position:fixed;inset:0;z-index:80;background:rgba(50,35,30,.22);backdrop-filter:blur(8px);animation:fadein .22s ease}.menu-panel{position:absolute;top:10px;left:10px;width:min(390px,calc(100% - 20px));max-height:calc(100vh - 20px);overflow:auto;border-radius:30px;background:rgba(252,250,247,.97);box-shadow:0 30px 80px -30px rgba(50,35,30,.5);padding:18px;animation:menuIn .42s cubic-bezier(.2,.8,.2,1)}@keyframes menuIn{from{opacity:0;transform:translateY(-18px) scale(.96)}to{opacity:1;transform:none}}
+.menu-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 16px}.menu-brand{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;letter-spacing:.18em}.menu-search{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:#F5EFE8;margin-bottom:12px}.menu-search input{border:0;outline:0;background:transparent;width:100%;font:inherit;color:#5A4037}.menu-section{margin:18px 0 8px;color:#8B6B5D;font-size:11px;letter-spacing:.12em;text-transform:uppercase}.menu-link{display:flex;align-items:center;gap:13px;width:100%;padding:14px;border-radius:18px;text-align:left;transition:transform .22s,background .22s}.menu-link:hover{background:#F5EFE8;transform:translateX(4px)}.menu-link .mi{width:42px;height:42px;border-radius:15px;background:#F5EFE8;display:grid;place-items:center;flex:0 0 auto}.menu-link strong{font-weight:400}.menu-link small{display:block;color:#8B6B5D;margin-top:2px}.menu-close{width:40px;height:40px;border-radius:14px;background:#F5EFE8;display:grid;place-items:center}
+.menu-hero{margin:8px 0 18px;padding:20px;border-radius:24px;position:relative;overflow:hidden;background:#5A4037;color:#FCFAF7;min-height:140px}.menu-hero .orb{position:absolute;width:120px;height:120px;border-radius:50%;right:-20px;top:-25px;background:radial-gradient(circle at 30% 30%,#fff,#E8CFCC 45%,#C99F9A 70%,transparent 72%);filter:blur(1px);box-shadow:0 0 70px #E8CFCC;animation:float 5s ease-in-out infinite}.menu-hero h3{position:relative;font-size:25px;font-weight:300;margin:0 0 6px}.menu-hero p{position:relative;margin:0;max-width:230px;opacity:.8;font-size:13px}
+.reveal{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}.reveal[data-delay="1"]{transition-delay:.08s}.reveal[data-delay="2"]{transition-delay:.16s}.reveal[data-delay="3"]{transition-delay:.24s}
+.bento{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}.bento-card{min-height:180px;border-radius:30px;padding:22px;position:relative;overflow:hidden;background:#F5EFE8;transform-style:preserve-3d;box-shadow:0 18px 40px -28px rgba(90,64,55,.45)}.bento-card.tall{grid-row:span 2;min-height:372px;background:#5A4037;color:#FCFAF7}.bento-card h3{font-size:28px;font-weight:300;line-height:1.05;margin:8px 0}.bento-card p{font-size:13px;line-height:1.5;color:#8B6B5D;max-width:230px}.bento-card.tall p{color:rgba(252,250,247,.72)}.bento-art{position:absolute;right:-24px;bottom:-28px;width:150px;height:150px;border-radius:38px;background:linear-gradient(145deg,#E8CFCC,#C99F9A);transform:rotate(14deg) translateZ(30px);box-shadow:0 24px 40px -24px rgba(90,64,55,.55)}.bento-art:before{content:"";position:absolute;inset:18px;border-radius:28px;border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff}.bento-orbit{position:absolute;right:20px;bottom:22px;width:170px;height:170px;border:1px solid rgba(255,255,255,.2);border-radius:50%;transform:rotateX(62deg);animation:orbit 9s linear infinite}.bento-orbit:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#E8CFCC;box-shadow:0 0 30px #E8CFCC;top:8px;left:50%;margin-left:-9px}@keyframes orbit{to{transform:rotateX(62deg) rotateZ(360deg)}}.float-card{animation:float 5s ease-in-out infinite}.float-card.delay{animation-delay:-2s}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.depth-stack{position:relative;height:250px;margin:8px 0 20px;perspective:1000px}.depth-stack .layer{position:absolute;inset:0;border-radius:30px;transform-style:preserve-3d}.depth-stack .layer:nth-child(1){transform:translateZ(-30px) translateY(18px) scale(.92);background:#DCCBBC;opacity:.55}.depth-stack .layer:nth-child(2){transform:translateZ(-15px) translateY(9px) scale(.96);background:#E8CFCC;opacity:.75}.depth-stack .layer:nth-child(3){display:flex;align-items:flex-end;padding:24px;background:linear-gradient(145deg,#5A4037,#8B6B5D);color:#FCFAF7;box-shadow:0 28px 50px -28px rgba(50,35,30,.65)}.depth-stack .layer:nth-child(3) .depth-orb{position:absolute;width:115px;height:115px;border-radius:50%;right:24px;top:28px;background:radial-gradient(circle at 30% 25%,#fff,#E8CFCC 35%,#C99F9A 65%,#5A4037);box-shadow:0 0 70px rgba(232,207,204,.45);animation:float 4.5s ease-in-out infinite}.depth-stack .layer:nth-child(3) h3{position:relative;font-size:30px;font-weight:300;max-width:210px;margin:0;line-height:1.05}.depth-stack .layer:nth-child(3) small{position:relative;opacity:.75}
+.mq{perspective:800px}.mq div{transform-style:preserve-3d}.mq span{box-shadow:0 8px 22px -18px rgba(90,64,55,.5);transition:transform .25s}.mq span:hover{transform:translateY(-3px) rotateX(6deg)}
+@media (max-width:600px){.bento{grid-template-columns:1fr 1fr}.bento-card.tall{grid-column:1 / -1;grid-row:auto;min-height:260px}.bento-card{min-height:170px;padding:18px}.bento-card h3{font-size:23px}.menu-panel{width:calc(100% - 20px)}}@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.float-card,.bento-orbit,.menu-hero .orb{animation:none}}
+
 .mq div{display:flex;gap:12px;width:max-content;animation:mq 28s linear infinite}
 .mq span{display:flex;align-items:center;gap:10px;padding:10px 18px 10px 10px;border-radius:999px;background:${C.cream};white-space:nowrap;font-size:14px}
 @keyframes mq{to{transform:translateX(-50%)}}
@@ -351,12 +362,20 @@ export default function LuraniaApp() {
   const [art, setArt] = useState(null);
   const [log, setLog] = useState({});
   const [mini, setMini] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const [user, setUser] = useState(null);
   const [catalogue, setCatalogue] = useState(PRODUCTS);
   const [locationChoice, setLocationChoice] = useState(() => { try { return sessionStorage.getItem("lurania-location-consent") === "yes"; } catch { return false; } });
   const [visitorId] = useState(() => { try { let id = sessionStorage.getItem("lurania-visitor-id"); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("lurania-visitor-id", id); } return id; } catch { return crypto.randomUUID(); } });
 
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
+  useEffect(() => { const onKey = (e) => e.key === "Escape" && setMenuOpen(false); window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, []);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) entry.target.classList.add("in"); }), { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [tab, catalogue.length]);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
     let active = true;
@@ -406,7 +425,7 @@ export default function LuraniaApp() {
   };
   const diarySteps = ans.length >= QUIZ.length && catalogue.some((p) => p.cat === ans[0]) ? catalogue.filter((p) => p.cat === ans[0]).map((p) => p.name) : ["Cleanse", "Treat", "Moisturize", "Five quiet minutes"];
   const total = cart.reduce((s, p) => s + p.price, 0);
-  const shown = useMemo(() => catalogue.filter((p) => cat === "All" || p.cat === cat), [cat, catalogue]);
+  const shown = useMemo(() => catalogue.filter((p) => (cat === "All" || p.cat === cat) && (!searchTerm.trim() || `${p.name} ${p.brand} ${p.cat}`.toLowerCase().includes(searchTerm.trim().toLowerCase()))), [cat, catalogue, searchTerm]);
 
   const Card = ({ p }) => (
     <div className="pc tilt" {...tilt} style={{ position: "relative" }}>
@@ -516,34 +535,63 @@ export default function LuraniaApp() {
     <div className="lu">
       <style>{css}</style>
       <header className={`top ${mini ? "mini" : ""}`}>
-        <button className="ib" aria-label="Favorites" onClick={() => setTab("glow")}><Ico3D k="heart" />{favs.size > 0 && <span className="dot">{favs.size}</span>}</button>
-        <button className="lg serif" aria-label="LURANIA home" onClick={() => { setTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+        <button className={`ib menu-trigger ${menuOpen ? "open" : ""}`} aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((v) => !v)}>
+          <span className="menu-lines"><i /><i /><i /></span>
+        </button>
+        <button className="lg serif" aria-label="LURANIA home" onClick={() => { setMenuOpen(false); setTab("home"); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
           <span className="mono">L</span>
           <span className="word logo">{"URANIA".split("").map((c, i) => <span key={i} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>{c}</span>)}</span>
         </button>
         <button className="ib" aria-label="Open bag" onClick={() => setCartOpen(true)}><Ico3D k="bag" />{cart.length > 0 && <span className="dot">{cart.length}</span>}</button>
       </header>
 
+      {menuOpen && (
+        <div className="menu-backdrop" onClick={() => setMenuOpen(false)}>
+          <aside className="menu-panel" onClick={(e) => e.stopPropagation()} aria-label="LURANIA menu">
+            <div className="menu-head"><div className="menu-brand">LURANIA</div><button className="menu-close" onClick={() => setMenuOpen(false)} aria-label="Close menu">✕</button></div>
+            <div className="menu-hero"><div className="orb" /><h3>Your ritual, redesigned.</h3><p>Discover products, build routines and keep your glow in one place.</p></div>
+            <label className="menu-search"><span>⌕</span><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { setMenuOpen(false); setTab("shop"); window.scrollTo({ top: 0, behavior: "smooth" }); } }} placeholder="Search products…" /></label>
+            <div className="menu-section">Explore</div>
+            {[["home","Home","Start with LURANIA"],["discover","Discover","Stories, guides & inspiration"],["shop","Shop","The LURANIA selection"],["routine","Routine","Build your ritual"],["glow","My glow","Profile, favourites & settings"]].map(([k,l,d]) => (
+              <button key={k} className="menu-link" onClick={() => { setMenuOpen(false); setTab(k); window.scrollTo({ top: 0, behavior: "smooth" }); }}>
+                <span className="mi"><Ico3D k={k === "discover" ? "book" : k === "routine" ? "spark" : k === "shop" ? "bag" : k === "glow" ? "user" : "home"} s={24} /></span><span><strong>{l}</strong><small>{d}</small></span><span style={{ marginLeft: "auto", color: C.cacao }}>›</span>
+              </button>
+            ))}
+            <div className="menu-section">Quick access</div>
+            <button className="menu-link" onClick={() => { setMenuOpen(false); setTab("glow"); window.scrollTo({ top: 0, behavior: "smooth" }); }}><span className="mi"><Ico3D k="heart" s={24} /></span><span><strong>Saved favourites</strong><small>{favs.size} saved product{favs.size === 1 ? "" : "s"}</small></span><span style={{ marginLeft: "auto", color: C.cacao }}>›</span></button>
+            <button className="menu-link" onClick={() => { setMenuOpen(false); setCartOpen(true); }}><span className="mi"><Ico3D k="bag" s={24} /></span><span><strong>Your bag</strong><small>{cart.length} item{cart.length === 1 ? "" : "s"}</small></span><span style={{ marginLeft: "auto", color: C.cacao }}>›</span></button>
+          </aside>
+        </div>
+      )}
+
       <main className="pad">
         {tab === "home" && (
           <>
-            <section className="hero">
+            <section className="hero reveal">
               <div className="glow" /><div className="moon" />
               {[[18, 22], [72, 14], [84, 40], [12, 52], [60, 30], [35, 12], [90, 62]].map(([l, t], i) => <i key={i} className="spk" style={{ left: `${l}%`, top: `${t}%`, animationDelay: `${i * 0.4}s` }} />)}
               <h1 className="serif">{["Your skin.", "Your ritual.", "Your glow."].map((w, i) => <span key={i} className="w" style={{ animationDelay: `${0.3 + i * 0.25}s` }}>{w}<br /></span>)}</h1>
               <p>Discover beauty, create your rituals and embrace your glow.</p>
               <div className="row"><button className="btn shim" onClick={() => setTab("discover")}>Explore LURANIA</button><button className="btn alt" onClick={() => setTab("routine")}>Create my routine</button></div>
             </section>
-            <div className="cats">{[["drop", "Skincare", C.rose], ["wave", "Haircare", C.sand], ["leaf", "Bodycare", C.cream], ["moon", "Self-care", C.rose]].map(([k, l, b]) => (
+            <div className="cats reveal" data-delay="1">{[["drop", "Skincare", C.rose], ["wave", "Haircare", C.sand], ["leaf", "Bodycare", C.cream], ["moon", "Self-care", C.rose]].map(([k, l, b]) => (
               <button key={l} onClick={() => { setCat(l === "Self-care" ? "All" : l); setTab("shop"); }}><Tile k={k} bg={b} />{l}</button>))}</div>
             <div className="mq" aria-label="LURANIA promises"><div>{[...PROMISES, ...PROMISES].map(([k, t], i) => <span key={i}><Ico3D k={k} s={22} />{t}</span>)}</div></div>
-            <div className="h2"><h2 className="serif">Chosen for you</h2><button onClick={() => setTab("shop")}><small>See all</small></button></div>
-            <div className="scroll">{catalogue.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
-            <div className="h2"><h2 className="serif">Fresh from the magazine</h2></div>
-            <Articles />
-            <div className="h2"><h2 className="serif">Build your ritual</h2></div>
-            <Routine />
-            <div className="h2"><h2 className="serif">Digital corner</h2></div>
+            <div className="h2 reveal"><h2 className="serif">Chosen for you</h2><button onClick={() => setTab("shop")}><small>See all</small></button></div>
+            <div className="scroll reveal" data-delay="1">{catalogue.slice(0, 4).map((p) => <Card key={p.id} p={p} />)}</div>
+            <div className="h2 reveal"><h2 className="serif">Fresh from the magazine</h2></div>
+            <div className="reveal"><Articles /></div>
+            <div className="h2 reveal"><h2 className="serif">Build your ritual</h2></div>
+            <div className="reveal"><Routine /></div>
+            <div className="h2 reveal"><h2 className="serif">The LURANIA world</h2><small>Designed to feel alive</small></div>
+            <div className="bento reveal">
+              <article className="bento-card tall tilt float-card" {...tilt}><span className="gl" /><Tile k="spark" bg={C.rose} s={28} /><h3 className="serif">A beauty space, not just a shop.</h3><p>Explore rituals, stories and carefully presented products through a softer, more immersive interface.</p><div className="bento-orbit" /></article>
+              <article className="bento-card tilt reveal" {...tilt} data-delay="1"><span className="gl" /><Tile k="drop" bg={C.rose} s={24} /><h3 className="serif">Rituals</h3><p>Build a routine around what actually fits you.</p><div className="bento-art float-card" /></article>
+              <article className="bento-card tilt reveal" {...tilt} data-delay="2"><span className="gl" /><Tile k="book" bg={C.sand} s={24} /><h3 className="serif">Digital</h3><p>Planners and guides that live alongside your glow.</p><div className="bento-art float-card delay" style={{ background: `linear-gradient(145deg,${C.sand},${C.cacao})` }} /></article>
+            </div>
+            <div className="h2 reveal"><h2 className="serif">A little depth</h2></div>
+            <div className="depth-stack reveal" data-delay="1"><div className="layer" /><div className="layer" /><div className="layer"><div className="depth-orb" /><div><small>YOUR GLOW, YOUR WAY</small><h3 className="serif">One space for your products, rituals and inspiration.</h3></div></div></div>
+            <div className="h2 reveal"><h2 className="serif">Digital corner</h2></div>
             <div className="scroll">{catalogue.filter((p) => p.cat === "Digital").map((p) => <Card key={p.id} p={p} />)}</div>
             <Newsletter />
           </>
@@ -574,7 +622,8 @@ export default function LuraniaApp() {
               <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 16 }}><Tile k="box" bg={C.rose} />
                 <div><div className="serif" style={{ fontSize: 26, lineHeight: 1.1 }}>The LURANIA Selection</div><small style={{ opacity: 0.85 }}>Partner brands, chosen with care</small></div></div></div>
             <div className="chips">{["All", "Skincare", "Haircare", "Bodycare", "Digital"].map((c) => <button key={c} className={`chip ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>{c}</button>)}</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 14, marginTop: 18 }}>{shown.map((p) => <Card key={p.id} p={p} />)}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 14, marginTop: 18 }} className="reveal">{shown.map((p) => <Card key={p.id} p={p} />)}</div>
+            {searchTerm.trim() && !shown.length && <div className="rc reveal"><p style={{ margin: 0 }}>No products found for “{searchTerm}”.</p><button className="btn dark" style={{ marginTop: 12 }} onClick={() => setSearchTerm("")}>Clear search</button></div>
           </>
         )}
         {tab === "glow" && (
