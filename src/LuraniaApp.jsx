@@ -633,7 +633,7 @@ export default function LuraniaApp() {
                 <div><div className="serif" style={{ fontSize: 26, lineHeight: 1.1 }}>The LURANIA Selection</div><small style={{ opacity: 0.85 }}>Partner brands, chosen with care</small></div></div></div>
             <div className="chips">{["All", "Skincare", "Haircare", "Bodycare", "Digital"].map((c) => <button key={c} className={`chip ${cat === c ? "on" : ""}`} onClick={() => setCat(c)}>{c}</button>)}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(160px,1fr))", gap: 14, marginTop: 18 }} className="reveal">{shown.map((p) => <Card key={p.id} p={p} />)}</div>
-            {searchTerm.trim() && !shown.length && <div className="rc reveal"><p style={{ margin: 0 }}>No products found for “{searchTerm}”.</p><button className="btn dark" style={{ marginTop: 12 }} onClick={() => setSearchTerm("")}>Clear search</button></div>
+            {searchTerm.trim() && !shown.length && <div className="rc reveal"><p style={{ margin: 0 }}>No products found for “{searchTerm}”.</p><button className="btn dark" style={{ marginTop: 12 }} onClick={() => setSearchTerm("")}>Clear search</button></div>}
           </div>
         )}
         {tab === "glow" && (
