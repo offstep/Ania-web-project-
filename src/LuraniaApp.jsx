@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
-import { authCall, subscribeNewsletter, getCurrentUser, watchAuth, signOut, isSupabaseConfigured, loadActiveProducts, loadUserFavorites, addFavorite, removeFavorite } from "./lib/backend.js";
+import { authCall, subscribeNewsletter, getCurrentUser, watchAuth, signOut, isSupabaseConfigured, loadActiveProducts, loadUserFavorites, addFavorite, removeFavorite, trackStorefrontPresence } from "./lib/backend.js";
 
 /* LURANIA — front React (mobile-first). Données de DÉMO ci-dessous : à remplacer par Supabase (tables products, articles, digital_products). */
 const C = { cream: "#F5EFE8", sand: "#DCCBBC", choc: "#5A4037", cacao: "#8B6B5D", rose: "#E8CFCC", nude: "#C99F9A", white: "#FCFAF7" };
@@ -353,6 +353,10 @@ export default function LuraniaApp() {
   const [mini, setMini] = useState(false);
   const [user, setUser] = useState(null);
   const [catalogue, setCatalogue] = useState(PRODUCTS);
+  const [liveConsent, setLiveConsent] = useState(() => { try { return sessionStorage.getItem("lurania-live-consent") || ""; } catch { return ""; } });
+  const [locationChoice, setLocationChoice] = useState(() => { try { return sessionStorage.getItem("lurania-location-consent") === "yes"; } catch { return false; } });
+  const [visitorId] = useState(() => { try { let id = sessionStorage.getItem("lurania-visitor-id"); if (!id) { id = crypto.randomUUID(); sessionStorage.setItem("lurania-visitor-id", id); } return id; } catch { return crypto.randomUUID(); } });
+
   useEffect(() => { const on = () => setMini(window.scrollY > 60); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -362,6 +366,31 @@ export default function LuraniaApp() {
     const { data: { subscription } } = watchAuth((current) => { if (active) setUser(current); });
     return () => { active = false; subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || liveConsent !== "yes") return;
+    let active = true, timer;
+    const send = async () => {
+      let location = { location_consent: false };
+      if (locationChoice && navigator.geolocation) {
+        try {
+          const pos = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }));
+          const lat = Math.round(pos.coords.latitude * 100) / 100, lng = Math.round(pos.coords.longitude * 100) / 100;
+          let city = null, country = null, country_code = null;
+          try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`);
+            if (response.ok) { const place = await response.json(), a = place.address || {}; city = a.city || a.town || a.village || a.municipality || a.county || null; country = a.country || null; country_code = a.country_code || null; }
+          } catch {}
+          location = { location_consent: true, latitude: lat, longitude: lng, city, country, country_code };
+        } catch { location = { location_consent: false }; }
+      }
+      if (!active) return;
+      try { await trackStorefrontPresence({ visitor_id: visitorId, current_page: window.location.pathname, ...location }); }
+      catch (error) { console.warn("Live analytics unavailable:", error.message); }
+    };
+    send(); timer = window.setInterval(send, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [liveConsent, locationChoice, visitorId]);
   useEffect(() => {
     if (!user || !isSupabaseConfigured) { setFavs(new Set()); return; }
     let active = true;
@@ -593,6 +622,16 @@ export default function LuraniaApp() {
           </div>
         </div>
       )}
+
+      {!liveConsent && <div role="dialog" aria-label="Live analytics privacy choice" style={{ position:"fixed", zIndex:70, left:14, right:14, bottom:92, maxWidth:520, margin:"auto", padding:18, borderRadius:24, background:C.white, boxShadow:"0 12px 40px #5a403733", border:"1px solid "+C.sand }}>
+        <b className="serif" style={{fontSize:22}}>Help us improve LURANIA</b>
+        <p style={{fontSize:13,lineHeight:1.5,color:C.cacao,margin:"6px 0 12px"}}>We can count anonymous active visits. Your IP address is not stored. Approximate location is optional and only shared with your permission.</p>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+          <button className="btn dark" style={{flex:1}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","yes");setLiveConsent("yes");}}>Accept anonymous count</button>
+          <button className="btn" style={{border:"1px solid "+C.sand}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","no");setLiveConsent("no");}}>Decline</button>
+        </div>
+        <button style={{fontSize:12,color:C.cacao,marginTop:10,textDecoration:"underline"}} onClick={()=>{sessionStorage.setItem("lurania-live-consent","yes");sessionStorage.setItem("lurania-location-consent","yes");setLocationChoice(true);setLiveConsent("yes");}}>Also share my approximate location (optional)</button>
+      </div>}
       {toast && <div className="toast">{toast}</div>}
       {art && <Reader a={art} onClose={() => setArt(null)} add={add} addAll={(it) => { setCart((c) => [...c, ...it]); flash("Article products added to your bag"); }} toRoutine={() => { setArt(null); setAns([]); setTab("routine"); }} />}
       {authOpen && <Auth onClose={() => setAuthOpen(false)} />}
